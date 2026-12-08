@@ -1,0 +1,105 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        google()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.2'
+    }
+}
+apply plugin: 'com.android.application'
+
+repositories {
+    mavenCentral()
+    google()
+}
+
+// Version: "<major.minor from VERSION file>.<CI build number>", e.g. 1.0.17.
+// CI passes PTT_BUILD_NUMBER (the GitHub Actions run number); local builds use 0.
+def baseVersion = rootProject.file('VERSION').text.trim()
+def buildNumber = (System.getenv('PTT_BUILD_NUMBER') ?: '0') as int
+def (verMajor, verMinor) = baseVersion.tokenize('.').collect { it as int }
+
+android {
+    namespace = 'me.radiomesh.ptt'
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    defaultConfig {
+        // 29 = Android 10: first version with an Opus encoder in MediaCodec.
+        minSdkVersion 29
+        targetSdk 36
+        versionCode verMajor * 1000000 + verMinor * 10000 + buildNumber
+        versionName "${baseVersion}.${buildNumber}"
+    }
+
+    base {
+        archivesName = "mesh-ptt"
+    }
+
+    // CI signs release builds with the repository's keystore (GitHub secrets, see
+    // .github/workflows/build.yml). Without these variables release builds are unsigned.
+    if (System.getenv("PTT_KEYSTORE")) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv("PTT_KEYSTORE"))
+                storePassword System.getenv("PTT_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("PTT_KEY_ALIAS")
+                keyPassword System.getenv("PTT_KEY_PASSWORD") ?: System.getenv("PTT_KEYSTORE_PASSWORD")
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.release
+    }
+
+    // Two apps from one code base, installable side by side (and next to the Mumble-based
+    // Radiomesh PTT), each with its own MDM managed configuration.
+    flavorDimensions = ['edition']
+    productFlavors {
+        mdm {
+            dimension 'edition'
+            applicationId 'me.radiomesh.meshptt.mdm'    // "Mesh PTT (Managed)"
+        }
+        user {
+            dimension 'edition'
+            applicationId 'me.radiomesh.meshptt.user'   // "Mesh PTT (User)"
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF', 'META-INF/*.md']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+            versionNameSuffix "-debug"
+        }
+    }
+
+    lint {
+        abortOnError = false
+        disable 'InvalidPackage', 'MissingTranslation'
+    }
+}
+
+dependencies {
+    implementation project(':mesh')
+    // X25519 / Ed25519 (the platform has them only from Android 13).
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.79'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'com.google.android.material:material:1.13.0'
+}

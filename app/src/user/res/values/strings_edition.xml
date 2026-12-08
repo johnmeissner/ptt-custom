@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher name of this edition; both editions can be installed side by side. -->
+    <string name="app_name" translatable="false">Mesh PTT (User)</string>
+</resources>

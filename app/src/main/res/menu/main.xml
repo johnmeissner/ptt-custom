@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menuConnect"
+        android:icon="@drawable/ic_link"
+        android:title="@string/connect"
+        app:iconTint="@color/accent"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menuDisconnect"
+        android:icon="@drawable/ic_power"
+        android:title="@string/disconnect"
+        app:iconTint="@color/textSecondary"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menuTalkgroups"
+        android:icon="@drawable/ic_talkgroup"
+        android:title="@string/talkgroupsTitle"
+        app:iconTint="@color/textSecondary"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menuMeshKey"
+        android:icon="@drawable/ic_key"
+        android:title="@string/meshKeyTitle"
+        app:iconTint="@color/textSecondary"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menuServers"
+        android:icon="@drawable/ic_dns"
+        android:title="@string/serversTitle"
+        app:iconTint="@color/textSecondary"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menuSettings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings"
+        app:iconTint="@color/textSecondary"
+        app:showAsAction="ifRoom" />
+</menu>

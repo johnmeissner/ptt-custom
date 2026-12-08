@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_mesh_key_title">Mesh key</string>
+    <string name="r_mesh_key_desc">Passphrase or 32-byte key (64 hex digits or base64). Phones with the same key form one mesh. When set, users can\'t change it.</string>
+    <string name="r_managed_talkgroups_title">Talkgroups</string>
+    <string name="r_managed_talkgroups_desc">Talkgroups pushed to the device: name and key. Phones with the same key hear each other. Read-only on the device.</string>
+    <string name="r_talkgroup_title">Talkgroup</string>
+    <string name="rt_name_title">Name</string>
+    <string name="rt_key_title">Key</string>
+    <string name="rt_key_desc">Passphrase or 32-byte key (64 hex digits or base64).</string>
+    <string name="rt_default_title">Selected at first start</string>
+    <string name="r_allow_user_talkgroups_title">Allow user talkgroups</string>
+    <string name="r_allow_user_talkgroups_desc">If off, only the talkgroups above are available.</string>
+    <string name="r_managed_servers_title">Coordination servers</string>
+    <string name="r_managed_servers_desc">Servers that help phones find and reach each other. The app uses the nearest one that answers.</string>
+    <string name="r_server_title">Server</string>
+    <string name="rs_url_title">URL</string>
+    <string name="rs_url_desc">e.g. https://ptt1.example.com (required).</string>
+    <string name="rs_name_title">Name</string>
+    <string name="rs_token_title">Access token</string>
+    <string name="rs_pin_title">Certificate SHA-256</string>
+    <string name="rs_pin_desc">Only for servers without a CA-signed certificate.</string>
+    <string name="r_allow_user_servers_title">Allow user servers</string>
+    <string name="r_allow_user_servers_desc">If off, only the servers above are used.</string>
+    <string name="r_lan_discovery_title">Find phones on the local network</string>
+    <string name="r_mesh_relay_title">Relay for other phones</string>
+    <string name="r_direct_private_calls_title">Direct (hole-punched) private calls</string>
+    <string name="r_use_learned_servers_title">Use servers learned from the federation</string>
+    <string name="r_mesh_peers_title">Fixed peers</string>
+    <string name="r_mesh_peers_desc">host:port entries separated by ; to link with directly (e.g. sites over a VPN).</string>
+    <string name="r_mesh_udp_port_title">Mesh UDP port</string>
+    <string name="r_prekey_retention_title">Decryption key retention (hours)</string>
+    <string name="r_prekey_retention_desc">1 to 168. How long old prekeys are kept: stored messages older than this can\'t be read; shorter is stronger forward secrecy. Default 24.</string>
+    <string name="r_scan_all_title">Hear all talkgroups (scan)</string>
+    <string name="r_private_call_hang_title">Private call hang time (seconds)</string>
+    <string name="r_outputVolume_title">Speaker volume (%)</string>
+    <string name="r_lock_managed_settings_title">Lock managed settings</string>
+    <string name="r_lock_managed_settings_desc">Grey out settings that are set by this policy.</string>
+    <string name="r_hide_settings_title">Hide settings screen</string>
+    <string name="r_hide_settings_desc">Remove the Settings button from the app.</string>
+    <string name="r_defaultUsername_title">User name</string>
+    <string name="r_defaultUsername_desc">Name shown to others. Empty = the user chooses.</string>
+    <string name="r_auto_connect_last_title">Turn radio on at start</string>
+    <string name="r_auto_connect_last_desc">Turn the radio on when the app opens.</string>
+    <string name="r_stay_awake_title">Keep screen on while the radio is on</string>
+    <string name="r_start_on_boot_title">Start at boot</string>
+    <string name="r_start_on_boot_desc">Open the app after boot and after app updates (needs Display over other apps on Android 10+).</string>
+    <string name="r_togglePtt_title">Toggle PTT</string>
+    <string name="r_togglePtt_desc">Press once to start talking, again to stop.</string>
+    <string name="r_talkKey_title">Hardware PTT keycode</string>
+    <string name="r_talkKey_desc">Android KeyEvent keycode of a hardware PTT key, -1 = none.</string>
+    <string name="r_tx_tones_title">Talk-permit tones</string>
+    <string name="r_rx_tones_title">Incoming tones</string>
+    <string name="r_ptt_vibrate_title">Vibrate on PTT</string>
+    <string name="r_tx_timeout_title">Transmit time limit (seconds)</string>
+    <string name="r_tx_timeout_desc">0 = no limit.</string>
+    <string name="r_half_duplex_title">Mute speaker while talking</string>
+    <string name="r_input_bitrate_title">Opus bitrate (bit/s)</string>
+    <string name="r_input_bitrate_desc">6000 to 64000. Default 16000.</string>
+    <string name="r_audio_per_packet_title">Packet size</string>
+    <string name="r_preprocessor_enabled_title">Noise suppression</string>
+    <string name="r_inputVolume_title">Microphone volume (%)</string>
+    <string name="r_inputVolume_desc">0 to 200.</string>
+    <string name="r_bt_auto_sco_title">Use Bluetooth headset audio</string>
+    <string name="r_bt_auto_sco_desc">Play and record through a paired Bluetooth speaker mic.</string>
+    <string name="r_bt_sco_on_demand_title">Open headset audio only while talking</string>
+    <string name="r_bt_media_button_ptt_title">Headset button is PTT</string>
+    <string name="r_bt_media_button_mode_title">Headset button mode</string>
+    <string name="r_ble_ptt_enabled_title">Bluetooth speaker mic / PTT button</string>
+    <string name="r_ble_ptt_enabled_desc">BTECH BS-22, Inrico B01/B02, PTT-Z01 and other Zello-compatible devices.</string>
+    <string name="r_ble_ptt_device_name_title">Speaker mic device names</string>
+    <string name="r_ble_ptt_device_name_desc">Semicolon-separated name substrings.</string>
+    <string name="r_ble_ptt_characteristic_title">Learned PTT characteristic UUID</string>
+    <string name="r_ble_ptt_characteristic_desc">Empty = built-in profiles.</string>
+    <string name="r_ble_ptt_press_value_title">Learned PTT press value (hex)</string>
+    <string name="r_ble_ptt_release_value_title">Learned PTT release value (hex)</string>
+    <string name="r_ble_ptt_release_value_desc">Empty = each press toggles.</string>
+    <string-array name="r_audio_per_packet_entries"><item>20 ms</item><item>40 ms</item><item>60 ms</item></string-array>
+    <string-array name="r_audio_per_packet_values" translatable="false"><item>1</item><item>2</item><item>3</item></string-array>
+    <string-array name="r_bt_media_button_mode_entries"><item>Press to start / stop</item><item>Hold to talk</item></string-array>
+    <string-array name="r_bt_media_button_mode_values" translatable="false"><item>toggle</item><item>hold</item></string-array>
+    <string name="r_alert_enabled_title">Show alert button</string>
+    <string name="r_alert_enabled_desc">Hold-to-send button that sets off an alarm on every phone in the talkgroup. Incoming alerts work either way.</string>
+    <string name="r_alert_sound_title">Alarm sound for incoming alerts</string>
+    <string name="r_alert_vibrate_title">Vibrate for incoming alerts</string>
+    <string name="r_alert_duration_title">Alarm length (seconds)</string>
+    <string name="r_alert_duration_desc">1 to 120.</string>
+    <string name="r_emergency_hold_title">Emergency key: hold time (seconds)</string>
+    <string name="r_emergency_hold_desc">Holding the emergency key this long sends an emergency alarm. 0 = off. Default 2.</string>
+    <string name="r_emergency_key_title">Emergency key code</string>
+    <string name="r_emergency_key_desc">Key code of the emergency key. Default 1079 (Samsung XCover Top key). -1 = none.</string>
+    <string name="r_emergency_text_title">Emergency key message</string>
+    <string name="r_emergency_text_desc">Text sent by the emergency key. Empty = "Emergency — need immediate assistance".</string>
+    <string name="r_emergency_target_title">Emergency key sends to</string>
+    <string-array name="r_emergency_target_entries">
+        <item>Talkgroup the user is on</item>
+        <item>All channels on the server</item>
+    </string-array>
+    <string-array name="r_emergency_target_values" translatable="false">
+        <item>current</item>
+        <item>all</item>
+    </string-array>
+    <string name="r_alert_buttons_title">Alert message buttons</string>
+    <string name="r_alert_buttons_desc">Preset buttons on the Alerts tab. If set (even empty), replaces the built-in buttons.</string>
+    <string name="r_alert_button_title">Button</string>
+    <string name="ra_label_title">Label</string>
+    <string name="ra_label_desc">Text on the button. Defaults to the message.</string>
+    <string name="ra_text_title">Message</string>
+    <string name="ra_text_desc">Text sent to the other phones.</string>
+    <string name="ra_level_title">Type</string>
+    <string-array name="ra_level_entries"><item>Alarm (siren until dismissed)</item><item>Notice (one chime)</item><item>Text (silent)</item></string-array>
+    <string-array name="ra_level_values" translatable="false"><item>alarm</item><item>notice</item><item>text</item></string-array>
+    <string name="ra_target_title">Send to</string>
+    <string name="ra_target_desc">Empty = the talkgroup the user is on; \"all\" = every channel on the server; or a channel name.</string>
+    <string name="ra_confirm_title">Ask before sending</string>
+    <string name="ra_confirm_desc">Default: on for alarms, off otherwise.</string>
+    <string name="r_alerts_tab_title">Alerts tab</string>
+    <string name="r_alerts_tab_desc">Show the Alerts tab (preset and custom messages, history).</string>
+    <string name="r_alert_free_text_title">Allow custom messages</string>
+    <string name="r_alert_free_text_desc">Free-text box on the Alerts tab.</string>
+    <string name="r_alert_free_text_level_title">Custom message type</string>
+    <string-array name="r_alert_free_text_level_entries"><item>User chooses</item><item>Always alarm</item><item>Always notice</item><item>Always plain text</item></string-array>
+    <string-array name="r_alert_free_text_level_values" translatable="false"><item>choose</item><item>alarm</item><item>notice</item><item>text</item></string-array>
+</resources>

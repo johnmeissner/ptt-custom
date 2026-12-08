@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/catGeneral" app:iconSpaceReserved="false">
+        <EditTextPreference
+            android:key="defaultUsername"
+            android:title="@string/prefUsername"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="auto_connect_last"
+            android:summary="@string/prefAutoConnectLastSum"
+            android:title="@string/prefAutoConnectLast"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="stay_awake"
+            android:title="@string/prefKeepScreenOn"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="start_on_boot"
+            android:summary="@string/prefStartOnBootSum"
+            android:title="@string/prefStartOnBoot"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/catMesh" app:iconSpaceReserved="false">
+        <Preference
+            android:key="mesh_key_pick"
+            android:persistent="false"
+            android:title="@string/meshKeyTitle"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="talkgroups_pick"
+            android:persistent="false"
+            android:title="@string/talkgroupsTitle"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="servers_pick"
+            android:persistent="false"
+            android:title="@string/serversTitle"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="scan_all_talkgroups"
+            android:summary="@string/prefScanAllSum"
+            android:title="@string/prefScanAll"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="lan_discovery"
+            android:summary="@string/prefLanDiscoverySum"
+            android:title="@string/prefLanDiscovery"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="mesh_relay"
+            android:summary="@string/prefRelaySum"
+            android:title="@string/prefRelay"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="direct_private_calls"
+            android:summary="@string/prefDirectSum"
+            android:title="@string/prefDirect"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="30"
+            android:entries="@array/privateHangEntries"
+            android:entryValues="@array/privateHangValues"
+            android:key="private_call_hang"
+            android:title="@string/prefPrivateHang"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="battery_opt"
+            android:persistent="false"
+            android:title="@string/batteryTitle"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/catPtt" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="togglePtt"
+            android:summary="@string/prefToggleSum"
+            android:title="@string/prefToggle"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="talk_key_pick"
+            android:persistent="false"
+            android:title="@string/talkKey"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="tx_tones"
+            android:summary="@string/prefTxTonesSum"
+            android:title="@string/prefTxTones"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="rx_tones"
+            android:summary="@string/prefRxTonesSum"
+            android:title="@string/prefRxTones"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="ptt_vibrate"
+            android:title="@string/prefVibrate"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/txTimeoutEntries"
+            android:entryValues="@array/txTimeoutValues"
+            android:key="tx_timeout"
+            android:title="@string/prefTxTimeout"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/catAlerts" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="alert_enabled"
+            android:summary="@string/prefAlertEnabledSum"
+            android:title="@string/prefAlertEnabled"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="alert_sound"
+            android:summary="@string/prefAlertSoundSum"
+            android:title="@string/prefAlertSound"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="alert_vibrate"
+            android:title="@string/prefAlertVibrate"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="10"
+            android:entries="@array/alertDurationEntries"
+            android:entryValues="@array/alertDurationValues"
+            android:key="alert_duration"
+            android:title="@string/prefAlertDuration"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="2"
+            android:entries="@array/emergencyHoldEntries"
+            android:entryValues="@array/emergencyHoldValues"
+            android:key="emergency_key_hold"
+            android:title="@string/prefEmergencyHold"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="current"
+            android:entries="@array/r_emergency_target_entries"
+            android:entryValues="@array/r_emergency_target_values"
+            android:key="emergency_key_target"
+            android:title="@string/r_emergency_target_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:key="emergency_key_text"
+            android:title="@string/r_emergency_text_title"
+            android:dialogMessage="@string/prefEmergencyTextHint"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="alerts_tab"
+            android:summary="@string/prefAlertsTabSum"
+            android:title="@string/prefAlertsTab"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="alerts_tab"
+            android:key="alert_free_text"
+            android:title="@string/prefAlertFreeText"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="choose"
+            android:dependency="alert_free_text"
+            android:entries="@array/freeTextLevelEntries"
+            android:entryValues="@array/freeTextLevelValues"
+            android:key="alert_free_text_level"
+            android:title="@string/prefAlertFreeTextLevel"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/catBluetooth" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="ble_ptt_enabled"
+            android:summary="@string/prefBleEnabledSum"
+            android:title="@string/prefBleEnabled"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            android:defaultValue="BS-22;B01;B02PTT;PTT-"
+            android:dependency="ble_ptt_enabled"
+            android:key="ble_ptt_device_name"
+            android:title="@string/prefBleName"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:dependency="ble_ptt_enabled"
+            android:key="ble_learn"
+            android:persistent="false"
+            android:title="@string/blePttLearn"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:dependency="ble_ptt_enabled"
+            android:key="ble_forget"
+            android:persistent="false"
+            android:title="@string/bleForget"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="bt_auto_sco"
+            android:summary="@string/prefBtAutoScoSum"
+            android:title="@string/prefBtAutoSco"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:dependency="bt_auto_sco"
+            android:key="bt_sco_on_demand"
+            android:summary="@string/prefBtScoOnDemandSum"
+            android:title="@string/prefBtScoOnDemand"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="bt_media_button_ptt"
+            android:summary="@string/prefMediaButtonSum"
+            android:title="@string/prefMediaButton"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="toggle"
+            android:dependency="bt_media_button_ptt"
+            android:entries="@array/mediaModeEntries"
+            android:entryValues="@array/mediaModeValues"
+            android:key="bt_media_button_mode"
+            android:title="@string/prefMediaButtonMode"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/catAudio" app:iconSpaceReserved="false">
+        <SeekBarPreference
+            android:defaultValue="100"
+            android:key="inputVolume"
+            android:max="200"
+            android:title="@string/prefInputVolume"
+            app:iconSpaceReserved="false"
+            app:min="0"
+            app:showSeekBarValue="true" />
+        <SeekBarPreference
+            android:defaultValue="100"
+            android:key="outputVolume"
+            android:max="200"
+            android:title="@string/prefOutputVolume"
+            app:iconSpaceReserved="false"
+            app:min="0"
+            app:showSeekBarValue="true" />
+        <ListPreference
+            android:defaultValue="16000"
+            android:entries="@array/bitrateEntries"
+            android:entryValues="@array/bitrateValues"
+            android:key="input_bitrate"
+            android:title="@string/prefBitrate"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="2"
+            android:entries="@array/framesEntries"
+            android:entryValues="@array/framesValues"
+            android:key="audio_per_packet"
+            android:title="@string/prefFrames"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="preprocessor_enabled"
+            android:title="@string/prefPreprocessor"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="half_duplex"
+            android:title="@string/prefHalfDuplex"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/catAdvanced" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="use_learned_servers"
+            android:summary="@string/prefLearnedSum"
+            android:title="@string/prefLearned"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            android:key="mesh_peers"
+            android:dialogMessage="@string/prefPeersHint"
+            android:title="@string/prefPeers"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            android:defaultValue="7480"
+            android:key="mesh_udp_port"
+            android:title="@string/prefUdpPort"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="24"
+            android:entries="@array/retentionEntries"
+            android:entryValues="@array/retentionValues"
+            android:key="prekey_retention_hours"
+            android:title="@string/prefRetention"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="diagnostics"
+            android:persistent="false"
+            android:title="@string/diagnostics"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:key="about"
+            android:persistent="false"
+            android:selectable="false"
+            android:title="@string/about"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

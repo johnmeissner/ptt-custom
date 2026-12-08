@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio tab: talkgroups, talker display, PTT button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+
+    <include layout="@layout/part_talkgroups"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.25" />
+
+    <include layout="@layout/part_lcd" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="10dp">
+
+        <me.radiomesh.ptt.ui.PttButtonView
+            android:id="@+id/ptt"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+        <include layout="@layout/part_alert_button" />
+    </FrameLayout>
+</LinearLayout>

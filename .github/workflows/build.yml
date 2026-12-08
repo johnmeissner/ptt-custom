@@ -1,0 +1,157 @@
+name: Build & release APK
+
+# Every push runs the mesh tests (against the coordination server, built from
+# johnmeissner/ptt-coord-server) and builds both Android apps, signed. Pushes to main publish
+# them as a GitHub Release (tag v<version>) whose notes list the commits since the last one.
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      signed: ${{ steps.assemble.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Version
+        id: version
+        run: |
+          v="$(tr -d '[:space:]' < VERSION).${{ github.run_number }}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version **$v**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build the coordination server (for integration tests)
+        run: |
+          git clone --depth 1 https://github.com/johnmeissner/ptt-coord-server "$RUNNER_TEMP/coord"
+          (cd "$RUNNER_TEMP/coord" && go build -o "$RUNNER_TEMP/ptt-coord-server" .)
+
+      - name: Mesh tests (crypto, routing, server, federation, LAN, relay)
+        env:
+          PTT_COORD_SERVER: ${{ runner.temp }}/ptt-coord-server
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --console=plain :mesh:meshTest
+
+      - name: Assemble APKs
+        id: assemble
+        env:
+          PTT_BUILD_NUMBER: ${{ github.run_number }}
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export PTT_KEYSTORE="$RUNNER_TEMP/release.keystore"
+            export PTT_KEYSTORE_PASSWORD="$SIGNING_KEYSTORE_PASSWORD"
+            export PTT_KEY_ALIAS="$SIGNING_KEY_ALIAS"
+            export PTT_KEY_PASSWORD="$SIGNING_KEY_PASSWORD"
+            ./gradlew --console=plain :app:assembleMdmRelease :app:assembleUserRelease
+            rm -f "$RUNNER_TEMP/release.keystore"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No SIGNING_KEYSTORE_BASE64 secret: building debug APKs; no release will be published."
+            ./gradlew --console=plain :app:assembleMdmDebug :app:assembleUserDebug
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check APKs (package, signature)
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)
+          mkdir -p out
+          for edition in mdm user; do
+            apk=$(ls app/build/outputs/apk/$edition/*/*.apk | head -1)
+            [ -n "$apk" ] || { echo "::error::no $edition APK"; exit 1; }
+            pkg=$("$bt/aapt2" dump packagename "$apk")
+            echo "APK ($edition): $apk -> $pkg"
+            [ "$pkg" = "me.radiomesh.meshptt.$edition" ] || { echo "::error::unexpected package id '$pkg'"; exit 1; }
+            "$bt/apksigner" verify --print-certs "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
+            cp "$apk" "out/mesh-ptt-$edition-${{ steps.version.outputs.version }}.apk"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesh-ptt-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mesh-ptt-apk
+          path: out
+
+      - name: Write release notes
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          git fetch --tags --force
+          prev=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          {
+            echo "## Mesh PTT $VERSION"
+            echo
+            if [ -n "$prev" ]; then echo "### Changes since $prev"; range="$prev..HEAD"
+            else echo "### Changes"; range="HEAD"; fi
+            echo
+            git log --no-merges --format='- %s (%h)' $range
+            echo
+            echo "### Downloads"
+            echo
+            echo "| File | What |"
+            echo "|---|---|"
+            echo "| \`mesh-ptt-mdm-$VERSION.apk\` | App ID \`me.radiomesh.meshptt.mdm\`, *Mesh PTT (Managed)* |"
+            echo "| \`mesh-ptt-user-$VERSION.apk\` | App ID \`me.radiomesh.meshptt.user\`, *Mesh PTT (User)* |"
+            echo
+            echo "Both install side by side (and next to Radiomesh PTT), each with its own MDM managed configuration."
+            echo "Policy keys: [MDM.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/MDM.md). Coordination server: [ptt-coord-server](https://github.com/${GITHUB_REPOSITORY_OWNER}/ptt-coord-server/releases)."
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          gh release view "$tag" >/dev/null 2>&1 && { echo "exists"; exit 0; }
+          for attempt in 1 2 3 4 5; do
+            gh release create "$tag" out/* --target "$GITHUB_SHA" \
+              --title "Mesh PTT $VERSION" --notes-file notes.md --latest && exit 0
+            gh release view "$tag" >/dev/null 2>&1 && exit 0
+            sleep $((attempt * 15))
+          done
+          exit 1

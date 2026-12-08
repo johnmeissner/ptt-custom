@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hold to send an alert to the talkgroup. Sits in a corner of the PTT area. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/alertBox"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|start"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <ImageButton
+        android:id="@+id/alertButton"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_alert_button"
+        android:contentDescription="@string/alertButtonDesc"
+        android:padding="14dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_alert"
+        android:tint="@color/tx" />
+
+    <TextView
+        android:id="@+id/alertLabel"
+        style="@style/Ptt.SectionLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/alert"
+        android:textColor="@color/tx" />
+</LinearLayout>

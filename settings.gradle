@@ -1,0 +1,4 @@
+// Mesh PTT: push-to-talk over an encrypted peer-to-peer mesh.
+// :mesh is the transport/crypto core (plain Java, tested on the JVM); :app is the Android app.
+rootProject.name = 'MeshPTT'
+include ':mesh', ':app'

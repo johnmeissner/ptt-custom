@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0F1114</color>
+    <color name="surface">#181B20</color>
+    <color name="surfaceHigh">#22262D</color>
+    <color name="lcd">#0B1A12</color>
+    <color name="lcdBorder">#1F3A2A</color>
+    <color name="divider">#2B3038</color>
+    <color name="text">#F1F3F5</color>
+    <color name="textSecondary">#C5CAD1</color>
+    <color name="textMuted">#8A919B</color>
+    <color name="accent">#FF8F00</color>
+    <color name="accentDark">#C56000</color>
+    <color name="tx">#E53935</color>
+    <color name="rx">#2EBD59</color>
+    <color name="wait">#F2B705</color>
+    <color name="offline">#5A616B</color>
+    <color name="launcherBg">#1B1E23</color>
+    <color name="alertText">#FF8A80</color>
+</resources>

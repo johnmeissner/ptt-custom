@@ -1,0 +1,25 @@
+// Mesh core: crypto, framing, routing, server/UDP links. No Android dependencies, so it is
+// tested on the JVM (./gradlew :mesh:meshTest) and used as-is by the app.
+apply plugin: 'java-library'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+// Test sources use the JDK's own X25519/Ed25519 (Java 15+), which Android lacks.
+tasks.named('compileTestJava') {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Runs MeshTests (unit tests, plus integration tests against the coordination server when
+// PTT_COORD_SERVER points at its binary).
+tasks.register('meshTest', JavaExec) {
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'me.radiomesh.mesh.MeshTests'
+}

@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mesh PTT</string>
+
+    <!-- Main screen -->
+    <string name="talkgroups">Talkgroups</string>
+    <string name="connect">Turn radio on</string>
+    <string name="disconnect">Turn radio off</string>
+    <string name="settings">Settings</string>
+    <string name="stateOnline">Online</string>
+    <string name="stateConnecting">Connecting…</string>
+    <string name="stateReconnecting">Reconnecting…</string>
+    <string name="stateOffline">Offline</string>
+    <string name="emptyOffline">Radio off. Tap to turn on.</string>
+    <string name="emptyError">Radio off: %1$s\n\nTap to try again.</string>
+    <string name="emptyReconnecting">Connection lost: %1$s\nRetrying… tap to retry now.</string>
+    <string name="talkgroupsNoneMatch">None of the configured talkgroups exist on this server (%1$s). Showing all channels.</string>
+    <string name="talkgroupsSomeMissing">Talkgroups not found on this server: %1$s</string>
+    <string name="emptyNoTalkgroups">No talkgroups yet. Tap to add one (name + key).</string>
+    <string name="badgeTx">TX</string>
+    <string name="badgeRx">RX</string>
+    <string name="badgeActive">On</string>
+    <string name="lcdTalking">Talking now</string>
+    <string name="lcdTalkingMany">Talking now (%1$d)</string>
+    <string name="lcdTransmitting">You are transmitting</string>
+    <string name="lcdNobody">Channel clear</string>
+    <string name="lcdLast">Last: %1$s · %2$s (%3$s)</string>
+    <string name="lcdLastNone">Last: —</string>
+    <string name="pttHold">PUSH TO TALK</string>
+    <string name="pttTalking">TALKING</string>
+    <string name="pttReceiving">RECEIVING</string>
+    <string name="pttOffline">OFFLINE</string>
+    <string name="needMic">Microphone permission is needed to talk.</string>
+    <string name="nameTitle">Your name</string>
+    <string name="nameMessage">Shown to others when you talk.</string>
+    <string name="txTimeout">Transmit time limit reached</string>
+    <string name="permissionDenied">Permission denied</string>
+    <string name="cannotStartInBackground">Open the app to turn the radio on.</string>
+
+    <!-- Alerts -->
+    <string name="alert">Alert</string>
+    <string name="alertButtonDesc">Send alert (hold)</string>
+    <string name="alertHoldHint">Hold the alert button to alert everyone in this talkgroup</string>
+    <string name="alertSent">Alert sent to %1$s</string>
+    <string name="alertTooSoon">Wait a moment before sending another alert</string>
+    <string name="alertOffline">Not connected</string>
+    <string name="alertFailed">Couldn\'t send the alert</string>
+    <string name="alertFrom">ALERT from %1$s</string>
+    <string name="alertWhere">%1$s · %2$s</string>
+    <string name="alertDismiss">Dismiss</string>
+    <string name="alertNotifTitle">Alert</string>
+    <string name="alertNotifText">%1$s on %2$s</string>
+    <string name="channelAlerts">Alerts</string>
+    <string name="catAlerts">Alerts</string>
+    <string name="prefAlertEnabled">Show alert button</string>
+    <string name="prefAlertEnabledSum">Hold it to alert everyone in the talkgroup</string>
+    <string name="prefAlertSound">Alarm sound for incoming alerts</string>
+    <string name="prefAlertSoundSum">Plays at alarm volume</string>
+    <string name="prefAlertVibrate">Vibrate for incoming alerts</string>
+    <string name="prefAlertDuration">Alarm length</string>
+
+    <!-- Certificates -->
+    <string name="certTitle">Untrusted server</string>
+    <string name="certInfo">The server\'s certificate isn\'t signed by a trusted authority.\n\nSubject:\n%1$s\n\nValid until:\n%2$s\n\nSHA-256:\n%3$s\n\nTrust it only if you recognise this server.</string>
+    <string name="certTrust">Trust and connect</string>
+
+    <!-- Servers -->
+    <string name="serversTitle">Coordination servers</string>
+    <string name="serversEmpty">No coordination servers. Without one, the radio still reaches phones on the same network (and through phones that relay). Add a server to reach phones anywhere.</string>
+    <string name="serversEmptyManaged">No coordination servers have been assigned. The radio reaches only phones on the same network.</string>
+    <string name="serverAdd">Add server</string>
+    <string name="serverEdit">Edit server</string>
+    <string name="serverDelete">Delete</string>
+    <string name="serverSaveConnect">Save &amp; connect</string>
+    <string name="serverName">Name (optional)</string>
+    <string name="serverUrl">Address, e.g. https://ptt1.example.com</string>
+    <string name="serverToken">Access token (if the server needs one)</string>
+    <string name="serverPin">Certificate SHA-256 (only for self-signed servers)</string>
+    <string name="serverUrlRequired">Enter the server address</string>
+    <string name="serverPinInvalid">64 hex digits, or leave empty</string>
+    <string name="serverLearned">Learned from the federation</string>
+    <string name="serverLearnedHelp">Coordination servers tell the app about the servers they are linked with. They are tried when the servers above can\'t be reached.</string>
+    <string name="serverForgetLearned">Forget learned servers</string>
+    <string name="serverHost">Address, e.g. mumble.example.com</string>
+    <string name="serverPort">Port (default 64738)</string>
+    <string name="serverUsername">Username (optional)</string>
+    <string name="serverPassword">Server password (optional)</string>
+    <string name="serverHostRequired">Enter the server address</string>
+    <string name="serverPortInvalid">Port must be 1–65535</string>
+
+    <!-- Notifications -->
+    <string name="channelConnection">Connection</string>
+    <string name="channelStartup">Startup</string>
+    <string name="notifOnTalkgroup">On %1$s</string>
+    <string name="notifReceiving">%1$s is talking</string>
+    <string name="notifTransmitting">Transmitting</string>
+    <string name="bootNotificationTitle">Mesh PTT is ready</string>
+    <string name="bootNotificationText">Tap to turn the radio on</string>
+
+    <!-- Settings -->
+    <string name="managedByOrg">Set by your organization</string>
+    <string name="catGeneral">General</string>
+    <string name="catPtt">Push-to-talk</string>
+    <string name="catBluetooth">Bluetooth speaker mic</string>
+    <string name="catAudio">Audio</string>
+    <string name="catAdvanced">Advanced</string>
+    <string name="prefUsername">Your name</string>
+    <string name="prefAutoConnectLast">Turn radio on automatically</string>
+    <string name="prefAutoConnectLastSum">When the app opens</string>
+    <string name="prefAutoReconnect">Reconnect after connection loss</string>
+    <string name="prefKeepScreenOn">Keep screen on while the radio is on</string>
+    <string name="prefStartOnBoot">Start at boot</string>
+    <string name="prefStartOnBootSum">Open the app after the phone starts or the app updates</string>
+    <string name="prefEmergencyHold">Emergency alert: hold the Top key</string>
+    <string name="prefEmergencyTextHint">Leave empty for "Emergency — need immediate assistance".</string>
+    <string name="emergencyKeySent">Emergency alert sent</string>
+    <string-array name="emergencyHoldEntries">
+        <item>Off</item>
+        <item>1 second</item>
+        <item>2 seconds</item>
+        <item>3 seconds</item>
+        <item>5 seconds</item>
+    </string-array>
+    <string-array name="emergencyHoldValues" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+    <string name="prefKeepalive">Keepalive with screen off</string>
+    <string-array name="keepaliveEntries">
+        <item>Every 5 s, TCP + UDP (most battery)</item>
+        <item>Every 15 s, TCP only (recommended)</item>
+        <item>Every 20 s, TCP only</item>
+        <item>Every 30 s, TCP only (server timeout 60 s+)</item>
+        <item>Every 60 s, TCP only (server timeout 120 s+)</item>
+    </string-array>
+    <string-array name="keepaliveValues" translatable="false">
+        <item>0</item>
+        <item>15</item>
+        <item>20</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+    <string name="prefForceTcp">TCP only</string>
+    <string name="prefForceTcpSum">Send voice over TCP instead of UDP (for restrictive networks)</string>
+    <string name="prefToggle">Toggle mode</string>
+    <string name="prefToggleSum">Press once to start talking, again to stop</string>
+    <string name="talkKey">Hardware PTT key</string>
+    <string name="talkKeyPress">Press the button you want to use for push-to-talk.</string>
+    <string name="talkKeyClear">Clear</string>
+    <string name="talkKeyNone">None</string>
+    <string name="prefTxTones">Talk-permit tones</string>
+    <string name="prefTxTonesSum">Beep when you start and stop transmitting</string>
+    <string name="prefRxTones">Incoming tones</string>
+    <string name="prefRxTonesSum">Beep when someone starts and finishes talking</string>
+    <string name="prefVibrate">Vibrate on PTT</string>
+    <string name="prefTxTimeout">Transmit time limit</string>
+    <string name="prefBleEnabled">Use speaker mic / PTT button</string>
+    <string name="prefBleEnabledSum">BTECH BS-22, Inrico B01/B02, PTT-Z01 and other Zello-compatible devices</string>
+    <string name="prefBleName">Device names</string>
+    <string name="blePttLearn">Learn PTT button</string>
+    <string name="bleLearnSumNone">Not needed for BS-22, Inrico and Zello-style buttons. Use it only if PTT does nothing.</string>
+    <string name="bleLearnSumHold">Learned: hold to talk</string>
+    <string name="bleLearnSumToggle">Learned: press to start / stop</string>
+    <string name="bleForget">Forget learned button</string>
+    <string name="bleForgotten">Using built-in device profiles</string>
+    <string name="prefBtAutoSco">Use Bluetooth headset audio</string>
+    <string name="prefBtAutoScoSum">Play and record through the paired speaker mic (pair it with \"Phone calls\" on)</string>
+    <string name="prefBtScoOnDemand">Open headset audio only when needed</string>
+    <string name="prefBtScoOnDemandSum">Saves battery; the first second of each message may be cut</string>
+    <string name="prefMediaButton">Headset button is PTT</string>
+    <string name="prefMediaButtonSum">Play/pause/call button on a headset, also with the screen off</string>
+    <string name="prefMediaButtonMode">Headset button mode</string>
+    <string name="prefInputVolume">Microphone volume (%)</string>
+    <string name="prefBitrate">Voice quality</string>
+    <string name="prefOutputVolume">Speaker volume (%)</string>
+    <string name="prefFrames">Packet size</string>
+    <string name="prefPreprocessor">Noise suppression</string>
+    <string name="prefHalfDuplex">Mute speaker while talking</string>
+    <string name="prefClearTrust">Forget trusted server certificates</string>
+    <string name="trustCleared">Trusted certificates cleared</string>
+    <string name="about">About</string>
+    <string name="aboutSummary">Version %1$s (%2$s)\nPush-to-talk over an encrypted peer-to-peer mesh. GPLv3. Uses BouncyCastle.</string>
+    <string name="overlayTitle">Allow starting at boot</string>
+    <string name="overlayMessage">Android only lets the app open itself after boot if it may \"Display over other apps\". Without it you\'ll get a notification to tap instead.</string>
+    <string name="overlayGrant">Open settings</string>
+
+    <!-- Bluetooth (ported from the Radio app) -->
+    <string name="save">Save</string>
+    <string name="btNoHeadsetAudio">No Bluetooth headset audio found. Pair the speaker mic in Android\'s Bluetooth settings with \"Phone calls\" turned on.</string>
+    <string name="blePttLearnTitle">Learn PTT button</string>
+    <string name="blePttLearnConnecting">Turn the speaker mic on. Connecting…</string>
+    <string name="blePttLearnWait">Connected. Wait a moment, don\'t press anything…</string>
+    <string name="blePttLearnPress">Press and HOLD the PTT button</string>
+    <string name="blePttLearnRelease">Now release the PTT button</string>
+    <string name="blePttLearnDone">Got it. Tap Save.</string>
+    <string name="blePttLearnPressOnly">Only a press was detected. Saving will make each press start/stop talking.</string>
+    <string name="blePttLearnRetry">Retry</string>
+    <string name="blePttLearnSaved">PTT button saved</string>
+
+    <!-- Alerts tab -->
+    <string name="tabRadio">Radio</string>
+    <string name="tabAlerts">Alerts</string>
+    <string name="tabPeers">Peers</string>
+    <string name="alertsSendsTo">Sends to</string>
+    <string name="alertsQuick">Quick messages</string>
+    <string name="alertsNoButtons">No preset messages are configured.</string>
+    <string name="alertsEdit">Edit</string>
+    <string name="alertsEditTitle">Quick messages</string>
+    <string name="alertsEditHint">Tap a message to change it. Use the arrows to reorder.</string>
+    <string name="alertsEditEmpty">No quick messages. Tap Add to create one.</string>
+    <string name="alertsAdd">Add</string>
+    <string name="alertsDone">Done</string>
+    <string name="alertsReset">Reset</string>
+    <string name="alertsResetConfirm">Replace your quick messages with the built-in ones?</string>
+    <string name="alertsMoveUp">Move up</string>
+    <string name="alertsMoveDown">Move down</string>
+    <string name="alertsManagedNote">Quick messages are set by your administrator.</string>
+    <string name="abNew">New quick message</string>
+    <string name="abEdit">Edit quick message</string>
+    <string name="abLabel">Button label</string>
+    <string name="abText">Message sent</string>
+    <string name="abType">Type</string>
+    <string name="abTargetCurrent">Talkgroup I\'m on</string>
+    <string name="abTargetAll">All my talkgroups</string>
+    <string name="abTargetNamed">A specific talkgroup</string>
+    <string name="abTargetNameHint">Talkgroup name</string>
+    <string name="abConfirm">Ask before sending</string>
+    <string name="abSave">Save</string>
+    <string name="abDelete">Delete</string>
+    <string name="abDeleteConfirm">Delete \"%1$s\"?</string>
+    <string name="abNeedText">Enter the message to send</string>
+    <string name="abNeedChannel">Enter a talkgroup name</string>
+    <string name="alertsCustom">Custom message</string>
+    <string name="alertsTypeHint">Type a message</string>
+    <string name="alertsTypeFirst">Type a message first</string>
+    <string name="alertsSend">Send</string>
+    <string name="alertsRecent">Recent</string>
+    <string name="alertsNoHistory">No messages yet.</string>
+    <string name="levelAlarm">Alarm</string>
+    <string name="levelNotice">Notice</string>
+    <string name="levelText">Text</string>
+    <string name="alertConfirmAlarm">Sound the alarm on every phone in %1$s?</string>
+    <string name="alertConfirmSend">Send to %1$s?</string>
+    <string name="messageSent">Sent to %1$s</string>
+    <string name="alertNoTarget">No talkgroup called \"%1$s\"</string>
+    <string name="alertTargetAll">all talkgroups</string>
+    <string name="alertToTarget">→ %1$s</string>
+    <string name="historyYouTo">You → %1$s</string>
+    <string name="alertNoText">(alert)</string>
+    <string name="noticeFrom">NOTICE from %1$s</string>
+    <string name="noticeNotifTitle">Notice</string>
+    <string name="alertDefEmergency">Emergency</string>
+    <string name="alertDefEmergencyText">Emergency — need immediate assistance</string>
+    <string name="alertDefBackup">Need backup</string>
+    <string name="alertDefBackupText">Requesting backup at my location</string>
+    <string name="alertDefReturn">Return to base</string>
+    <string name="alertDefReturnText">All units return to base</string>
+    <string name="alertDefClear">All clear</string>
+    <string name="alertDefClearText">All clear — situation resolved</string>
+    <string name="prefAlertsTab">Alerts tab</string>
+    <string name="prefAlertsTabSum">Preset and custom messages that alert other phones</string>
+    <string name="prefAlertFreeText">Allow custom messages</string>
+    <string name="prefAlertFreeTextLevel">Custom message type</string>
+
+    <string-array name="txTimeoutEntries">
+        <item>Off</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+        <item>5 minutes</item>
+    </string-array>
+    <string-array name="txTimeoutValues" translatable="false">
+        <item>0</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>300</item>
+    </string-array>
+    <string-array name="alertDurationEntries">
+        <item>3 seconds</item>
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+    </string-array>
+    <string-array name="alertDurationValues" translatable="false">
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+    <string-array name="mediaModeEntries">
+        <item>Press to start / stop</item>
+        <item>Hold to talk</item>
+    </string-array>
+    <string-array name="mediaModeValues" translatable="false">
+        <item>toggle</item>
+        <item>hold</item>
+    </string-array>
+    <string-array name="bitrateEntries">
+        <item>Low (12 kbit/s)</item>
+        <item>Standard (16 kbit/s)</item>
+        <item>Good (24 kbit/s)</item>
+        <item>High (32 kbit/s)</item>
+    </string-array>
+    <string-array name="bitrateValues" translatable="false">
+        <item>12000</item>
+        <item>16000</item>
+        <item>24000</item>
+        <item>32000</item>
+    </string-array>
+    <string-array name="framesEntries">
+        <item>20 ms (lowest latency)</item>
+        <item>40 ms (recommended)</item>
+        <item>60 ms (fewest packets, saves battery)</item>
+    </string-array>
+    <string-array name="framesValues" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="freeTextLevelEntries">
+        <item>User chooses</item>
+        <item>Always alarm</item>
+        <item>Always notice</item>
+        <item>Always plain text</item>
+    </string-array>
+    <string-array name="freeTextLevelValues" translatable="false">
+        <item>choose</item>
+        <item>alarm</item>
+        <item>notice</item>
+        <item>text</item>
+    </string-array>
+
+    <!-- Mesh -->
+    <string name="errNoMeshKey">No mesh key set. Open the menu > Mesh key.</string>
+    <string name="viaServerAndLinks">%1$s + %2$d direct</string>
+    <plurals name="viaLinks">
+        <item quantity="one">%d direct link</item>
+        <item quantity="other">%d direct links</item>
+    </plurals>
+    <string name="meshLanOnly">local network</string>
+    <string name="privateFrom">%1$s (private)</string>
+    <string name="privateTo">Private → %1$s</string>
+    <string name="privateLabel">Private</string>
+    <string name="privateWith">🔒 Private: %1$s  ✕</string>
+    <string name="privateStarted">Private call with %1$s: push to talk. Tap the talkgroup display to end.</string>
+    <string name="audioError">Audio problem: %1$s</string>
+    <string name="noListeners">Nobody in this talkgroup is known yet, so nobody can decrypt this.</string>
+    <string name="peersAll">All</string>
+    <string name="peersTitleAll">All peers · %1$d of %2$d online</string>
+    <string name="peersTitleTg">%1$s · %2$d of %3$d online</string>
+    <string name="peersOffline">Turn the radio on to see who is around.</string>
+    <string name="peersNone">Nobody else here yet.</string>
+    <string name="viaServer">Online via server</string>
+    <string name="viaLan">Nearby (local network)</string>
+    <string name="viaDirect">Direct</string>
+    <string name="viaStatic">Linked site</string>
+    <string name="viaRelay">Via relay</string>
+    <string name="peerLastSeen">Offline · seen %1$s</string>
+    <string name="peerCall">Private call</string>
+    <string name="peerMessage">Message</string>
+    <string name="peerDetails">%1$s\n\nID: %2$s</string>
+    <string name="messageTo">Message to %1$s</string>
+    <string name="messageOffline">Offline: the message is kept on the server and delivered when they\'re back.</string>
+    <string name="messageSentPrivate">Message sent</string>
+    <string name="messageNoKey">Can\'t encrypt for them yet (their keys haven\'t reached this phone)</string>
+    <string name="close">Close</string>
+    <string name="tgOnline">%1$d/%2$d</string>
+    <string name="talkgroupsTitle">Talkgroups</string>
+    <string name="talkgroupsEmptyAdd">No talkgroups yet. A talkgroup is a name and a key: phones with the same key hear each other.</string>
+    <string name="talkgroupsEmptyManaged">No talkgroups have been assigned to this device.</string>
+    <string name="tgAdd">Add talkgroup</string>
+    <string name="tgEdit">Edit talkgroup</string>
+    <string name="tgView">Talkgroup</string>
+    <string name="tgName">Talkgroup name</string>
+    <string name="tgDefault">Select when the radio starts</string>
+    <string name="tgNeedName">Enter a name</string>
+    <string name="tgKeyHelp">Everyone who should hear this talkgroup needs the same key. Use Generate and share it securely, or agree on a long passphrase.</string>
+    <string name="tgManagedHelp">This talkgroup is set by your organization.</string>
+    <string name="keyHint">Key or passphrase</string>
+    <string name="keyGenerate">Generate</string>
+    <string name="keyCopy">Copy</string>
+    <string name="keyShow">Show</string>
+    <string name="keyCopied">Key copied</string>
+    <string name="keyEmpty">Enter a key or passphrase</string>
+    <string name="keyTooShort">Use at least 12 characters (or Generate a key)</string>
+    <string name="meshKeyTitle">Mesh key</string>
+    <string name="meshKeyHelp">Phones with the same mesh key form one private mesh: they find each other, relay for each other and can call each other privately. Generate a key and share it securely, or enter the one you were given.</string>
+    <string name="meshKeyManaged">The mesh key is set by your organization.</string>
+    <string name="meshNetworkId">Network ID (safe to share with server admins): %1$s</string>
+    <string name="meshKeyNotSet">Not set</string>
+    <string name="meshKeySet">Set</string>
+    <plurals name="talkgroupCount">
+        <item quantity="one">%d talkgroup</item>
+        <item quantity="other">%d talkgroups</item>
+    </plurals>
+    <plurals name="serverCount">
+        <item quantity="one">%d server</item>
+        <item quantity="other">%d servers</item>
+    </plurals>
+    <string name="serversNoneLan">None: local network only</string>
+    <string name="catMesh">Mesh</string>
+    <string name="prefScanAll">Hear all talkgroups</string>
+    <string name="prefScanAllSum">Scan: play every talkgroup, not just the selected one (more data and battery)</string>
+    <string name="prefLanDiscovery">Find phones on this network</string>
+    <string name="prefLanDiscoverySum">Talk directly with phones on the same Wi-Fi, even without internet</string>
+    <string name="prefRelay">Relay for others</string>
+    <string name="prefRelaySum">Pass traffic on for phones that can\'t reach a server</string>
+    <string name="prefDirect">Direct private calls</string>
+    <string name="prefDirectSum">Connect phone-to-phone through NAT for private calls (the server helps set it up)</string>
+    <string name="prefPrivateHang">Private call ends after</string>
+    <string-array name="privateHangEntries">
+        <item>10 seconds of silence</item>
+        <item>30 seconds of silence</item>
+        <item>1 minute of silence</item>
+        <item>5 minutes of silence</item>
+    </string-array>
+    <string-array name="privateHangValues" translatable="false">
+        <item>10</item>
+        <item>30</item>
+        <item>60</item>
+        <item>300</item>
+    </string-array>
+    <string name="batteryTitle">Receive while asleep</string>
+    <string name="batterySum">Let the radio run unrestricted by battery optimization (recommended)</string>
+    <string name="batteryAlready">Battery optimization is already off for this app</string>
+    <string name="prefLearned">Use learned servers</string>
+    <string name="prefLearnedSum">Fall back to servers that your servers are federated with</string>
+    <string name="prefPeers">Fixed peers</string>
+    <string name="prefPeersHint">Addresses of phones or sites to link with directly, e.g. over a VPN: host:port; host:port</string>
+    <string name="prefUdpPort">Mesh UDP port</string>
+    <string name="prefRetention">Keep decryption keys</string>
+    <string-array name="retentionEntries">
+        <item>2 hours (strongest forward secrecy)</item>
+        <item>12 hours</item>
+        <item>24 hours (recommended)</item>
+        <item>3 days</item>
+        <item>7 days</item>
+    </string-array>
+    <string-array name="retentionValues" translatable="false">
+        <item>2</item>
+        <item>12</item>
+        <item>24</item>
+        <item>72</item>
+        <item>168</item>
+    </string-array>
+    <string name="diagnostics">Connection details</string>
+    <string name="diagText">This phone: %1$s\nNetwork: %2$s\n\n%3$s</string>
+</resources>
