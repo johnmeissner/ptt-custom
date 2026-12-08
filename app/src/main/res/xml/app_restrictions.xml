@@ -52,7 +52,7 @@
                 android:title="@string/rs_url_title"
                 android:description="@string/rs_url_desc" />
             <restriction
-                android:key="name"
+                android:key="server_name"
                 android:restrictionType="string"
                 android:title="@string/rs_name_title" />
             <restriction

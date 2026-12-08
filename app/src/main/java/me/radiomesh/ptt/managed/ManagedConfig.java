@@ -215,7 +215,8 @@ public final class ManagedConfig {
             if (!seen.add(s.url.toLowerCase(Locale.ROOT))) continue;
             s.id = idForKey("srv:" + s.url);
             s.managed = true;
-            s.name = trim(b.getString("name"));
+            s.name = trim(b.getString("server_name"));
+            if (TextUtils.isEmpty(s.name)) s.name = trim(b.getString("name"));
             s.token = trim(b.getString("token"));
             s.pin = trim(b.getString("pin_sha256"));
             out.add(s);

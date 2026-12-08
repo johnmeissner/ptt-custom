@@ -46,7 +46,7 @@ Each `managed_servers` entry:
 | Key | Type | Meaning |
 |---|---|---|
 | `url` | string | **Required.** e.g. `https://ptt1.example.com` (port optional). |
-| `name` | string | Display name. |
+| `server_name` | string | Display name. |
 | `token` | string | Access token, if the server sets `ACCESS_TOKEN`. |
 | `pin_sha256` | string | SHA-256 of the server's certificate, only for servers without a CA-signed certificate. |
 
@@ -188,8 +188,8 @@ notification is shown.
   ],
   "allow_user_talkgroups": false,
   "managed_servers": [
-    { "name": "PTT 1", "url": "https://ptt1.radiomesh.me" },
-    { "name": "PTT 2", "url": "https://ptt2.radiomesh.me" }
+    { "server_name": "PTT 1", "url": "https://ptt1.radiomesh.me" },
+    { "server_name": "PTT 2", "url": "https://ptt2.radiomesh.me" }
   ],
   "allow_user_servers": false,
   "start_on_boot": true,
