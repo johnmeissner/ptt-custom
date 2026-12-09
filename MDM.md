@@ -48,7 +48,7 @@ Each `managed_servers` entry:
 
 | Key | Type | Meaning |
 |---|---|---|
-| `url` | string | **Required.** e.g. `https://ptt1.example.com` (port optional). |
+| `url` | string | **Required.** e.g. `https://ptt1.example.com:8443`. Without a port, 8443 is used. |
 | `server_name` | string | Display name. |
 | `token` | string | Access token, if the server sets `ACCESS_TOKEN`. |
 | `pin_sha256` | string | SHA-256 of the server's certificate, only for servers without a CA-signed certificate. |

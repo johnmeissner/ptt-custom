@@ -73,7 +73,7 @@
     <string name="serverDelete">Delete</string>
     <string name="serverSaveConnect">Save &amp; connect</string>
     <string name="serverName">Name (optional)</string>
-    <string name="serverUrl">Address, e.g. https://ptt1.example.com</string>
+    <string name="serverUrl">Address, e.g. ptt1.example.com:8443</string>
     <string name="serverToken">Access token (if the server needs one)</string>
     <string name="serverPin">Certificate SHA-256 (only for self-signed servers)</string>
     <string name="serverUrlRequired">Enter the server address</string>

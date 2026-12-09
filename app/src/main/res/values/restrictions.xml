@@ -15,7 +15,7 @@
     <string name="r_managed_servers_desc">Servers that help phones find and reach each other. The app uses the nearest one that answers.</string>
     <string name="r_server_title">Server</string>
     <string name="rs_url_title">URL</string>
-    <string name="rs_url_desc">e.g. https://ptt1.example.com (required).</string>
+    <string name="rs_url_desc">e.g. https://ptt1.example.com:8443 (required; without a port, 8443 is used).</string>
     <string name="rs_name_title">Name</string>
     <string name="rs_token_title">Access token</string>
     <string name="rs_pin_title">Certificate SHA-256</string>

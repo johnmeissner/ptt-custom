@@ -163,10 +163,20 @@ class WsClient:
 
 # ============================================================================ servers
 
+DEFAULT_PORT = 8443  # used when an https address gives no port
+
+
 def normalize_url(u: str) -> str:
     s = (u or "").strip().rstrip("/")
     if s and "://" not in s:
         s = "https://" + s
+    if s.lower().startswith("https://"):
+        try:
+            u = urlsplit(s)
+            if u.hostname and u.port is None:
+                s = "https://" + u.netloc + ":" + str(DEFAULT_PORT) + s[8 + len(u.netloc):]
+        except ValueError:
+            pass
     return s
 
 

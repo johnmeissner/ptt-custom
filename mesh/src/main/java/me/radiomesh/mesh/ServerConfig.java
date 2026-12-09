@@ -5,6 +5,9 @@ import java.util.Locale;
 
 /** A coordination server: base URL (https://host[:port]), optional access token and cert pin. */
 public final class ServerConfig {
+    /** Port used when an https address gives none. */
+    public static final int DEFAULT_PORT = 8443;
+
     public final String url;
     public final String name;
     public final String token;
@@ -24,11 +27,24 @@ public final class ServerConfig {
         this(url, null, null, null, false);
     }
 
-    public static String normalize(String u) {
-        String s = u == null ? "" : u.trim();
+    public static String normalize(String in) {
+        String s = in == null ? "" : in.trim();
         while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
         if (s.isEmpty()) return s;
         if (!s.contains("://")) s = "https://" + s;
+        if (s.regionMatches(true, 0, "https://", 0, 8)) {
+            try {
+                URI u = URI.create(s);
+                if (u.getPort() < 0 && u.getHost() != null) {
+                    int end = s.indexOf('/', 8);
+                    String auth = end < 0 ? s.substring(8) : s.substring(8, end);
+                    String rest = end < 0 ? "" : s.substring(end);
+                    s = "https://" + auth + ":" + DEFAULT_PORT + rest;
+                }
+            } catch (IllegalArgumentException ignored) {
+                // leave as typed; connecting reports the error
+            }
+        }
         return s;
     }
 

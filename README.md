@@ -63,7 +63,7 @@ Alerts tabs and policy keys, and talks to the Android apps over the same encrypt
    every phone (Generate one on the first phone and share it).
 4. Phones on the same Wi-Fi now hear each other. To reach phones elsewhere, run a
    [coordination server](https://github.com/johnmeissner/ptt-coord-server) and add it under menu
-   > **Coordination servers**.
+   > **Coordination servers** (e.g. `ptt1.example.com:8443`; 8443 is the default port).
 
 How it works on the wire: [PROTOCOL.md](PROTOCOL.md).
 

@@ -78,6 +78,16 @@ public final class MeshTests {
         check(!CURVE.verify(pk, new byte[]{1}, sig), "verify wrong msg");
     }
 
+    static void testServerUrlDefaultPort() {
+        eq(ServerConfig.normalize("ptt1.example.com"), "https://ptt1.example.com:8443", "bare host");
+        eq(ServerConfig.normalize("https://ptt1.example.com/"), "https://ptt1.example.com:8443", "https no port");
+        eq(ServerConfig.normalize("https://ptt1.example.com:443"), "https://ptt1.example.com:443", "explicit 443");
+        eq(ServerConfig.normalize("100.64.0.5:9000"), "https://100.64.0.5:9000", "explicit port");
+        eq(ServerConfig.normalize("http://127.0.0.1:8080"), "http://127.0.0.1:8080", "plain http");
+        eq(ServerConfig.normalize("https://[fd00::1]"), "https://[fd00::1]:8443", "ipv6");
+        eq(new ServerConfig("ptt1.example.com").wsUri().toString(), "wss://ptt1.example.com:8443/v1/ws", "ws uri");
+    }
+
     static void testHkdfVector() {
         // RFC 5869 A.1
         byte[] okm = Crypto.hkdf(Bytes.unhex("000102030405060708090a0b0c"),

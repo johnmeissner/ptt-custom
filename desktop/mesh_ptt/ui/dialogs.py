@@ -195,7 +195,7 @@ class ServerEditDialog(QDialog):
         self.server = server
         f = QFormLayout(self)
         self.url = QLineEdit(server.url if server else "")
-        self.url.setPlaceholderText("https://ptt1.example.com")
+        self.url.setPlaceholderText("ptt1.example.com:8443")
         self.name = QLineEdit(server.name if server else "")
         self.name.setPlaceholderText("optional")
         self.token = QLineEdit(server.token if server else "")

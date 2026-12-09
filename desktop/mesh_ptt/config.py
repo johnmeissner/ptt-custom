@@ -170,10 +170,8 @@ class TalkgroupEntry:
 
 
 def _norm_url(u: str) -> str:
-    s = (u or "").strip().rstrip("/")
-    if s and "://" not in s:
-        s = "https://" + s
-    return s
+    from .mesh.transport import normalize_url
+    return normalize_url(u)
 
 
 class Config:
