@@ -790,7 +790,9 @@ class MeshNode:
         return self.cfg.mesh.key if t.private else t.talkgroup.key
 
     # ================================================================= voice: send
-    def start_talk(self, t: Target, codec=1, sample_rate=48000, frame_ms=20) -> TxStream:
+    def start_talk(self, t: Target, codec=1, sample_rate=48000, frame_ms=20, name: str | None = None) -> TxStream:
+        """name: the talker name receivers show for this transmission (default: this node's name), e.g. a
+        radio gateway naming the caller it relays."""
         s = TxStream(self, t)
 
         def f():
@@ -800,7 +802,7 @@ class MeshNode:
             self.tx = s
             rc = self._recipients(t)
             s.recipients = len(rc)
-            meta = C.str8(self.cfg.name) + struct.pack(">BHB", codec, sample_rate, frame_ms)
+            meta = C.str8(name or self.cfg.name) + struct.pack(">BHB", codec, sample_rate, frame_ms)
             flags = C.FLAG_PRIVATE if t.private else C.FLAG_GROUP
             s.key_frames = C.build_envelopes(self.id, C.VOICE_KEY, flags, t.dst, self._salt(t), s.sid, s.key, meta, rc)
             for fr in s.key_frames:
