@@ -68,6 +68,7 @@ import me.radiomesh.ptt.alerts.AlertButton;
 import me.radiomesh.ptt.alerts.AlertEntry;
 import me.radiomesh.ptt.alerts.AlertMessage;
 import me.radiomesh.ptt.audio.AudioEngine;
+import me.radiomesh.ptt.audio.Recordings;
 import me.radiomesh.ptt.bluetooth.BluetoothPttController;
 import me.radiomesh.ptt.config.MeshSettings;
 import me.radiomesh.ptt.config.ServerStore;
@@ -187,6 +188,8 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
     private Tones mTones;
     private Alarm mAlarm;
     private AudioEngine mAudio;
+    private final Recordings mRecordings = new Recordings();
+    private volatile String mReplaying;
     private Alert mActiveAlert;
     private long mLastAlarmSent, mLastMessageSent;
     private final LinkedList<AlertEntry> mHistory = new LinkedList<>();
@@ -293,6 +296,8 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
         }
         stopTalking();
         mAudio.release();
+        mRecordings.clear(); // decrypted audio doesn't outlive the radio session
+        mReplaying = null;
         mReceiving.clear();
         mPlaying.clear();
         mPrivatePeer = null;
@@ -543,13 +548,13 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
     }
 
     private void maybeReleaseAudioLocks() {
-        if (mSelfTalking || !mReceiving.isEmpty()) return;
+        if (mSelfTalking || !mReceiving.isEmpty() || mReplaying != null) return;
         mMain.removeCallbacks(mReleaseAudioLocks);
         mMain.postDelayed(mReleaseAudioLocks, AUDIO_TAIL_MS);
     }
 
     private void releaseAudioLocks() {
-        if (mSelfTalking || !mReceiving.isEmpty()) return;
+        if (mSelfTalking || !mReceiving.isEmpty() || mReplaying != null) return;
         if (mWakeLock != null && mWakeLock.isHeld()) mWakeLock.release();
         if (mWifiLock != null && mWifiLock.isHeld()) mWifiLock.release();
     }
@@ -873,6 +878,7 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
         if (!hear) return;
         mPlaying.add(s.id);
         mAudio.onRxStart(s);
+        mRecordings.start(s.id, s.fromName, s.talkgroup != null ? s.talkgroup.name : null);
         mMain.post(() -> {
             holdAudioLocks();
             boolean wasIdle = mReceiving.isEmpty();
@@ -894,13 +900,17 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
 
     @Override
     public void onRxAudio(MeshNode.RxStream s, int seq, byte[] payload) {
-        if (mPlaying.contains(s.id)) mAudio.onRxAudio(s, payload);
+        if (mPlaying.contains(s.id)) {
+            mAudio.onRxAudio(s, payload);
+            mRecordings.add(s.id, payload);
+        }
     }
 
     @Override
     public void onRxEnd(MeshNode.RxStream s) {
         if (!mPlaying.remove(s.id)) return;
         mAudio.onRxEnd(s);
+        mRecordings.end(s.id);
         mMain.post(() -> {
             Talker t = mReceiving.remove(s.id);
             if (t == null) return;
@@ -921,6 +931,33 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
     }
 
     // ------------------------------------------------------------------ alerts & messages
+
+    // ------------------------------------------------------------------ replay
+
+    /** The last {@value Recordings#MAX} received transmissions, newest first. */
+    public List<Recordings.Recording> getRecordings() {
+        return mRecordings.list();
+    }
+
+    /** Id of the recording being replayed, or null. */
+    public String getReplaying() {
+        return mReplaying;
+    }
+
+    public void replay(Recordings.Recording r) {
+        holdAudioLocks();
+        mReplaying = r.id;
+        mAudio.playRecording(mRecordings, r, () -> mMain.post(() -> {
+            if (r.id.equals(mReplaying)) mReplaying = null;
+            maybeReleaseAudioLocks();
+            notifyChanged();
+        }));
+        notifyChanged();
+    }
+
+    public void stopReplay() {
+        mAudio.stopReplay();
+    }
 
     public enum AlertResult {SENT, OFFLINE, TOO_SOON, NO_TARGET, EMPTY, FAILED, NO_RECIPIENTS}
 

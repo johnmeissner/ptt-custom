@@ -14,6 +14,12 @@
         app:iconTint="@color/textSecondary"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/menuReplay"
+        android:icon="@drawable/ic_history"
+        android:title="@string/replayMenu"
+        app:iconTint="@color/textSecondary"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/menuTalkgroups"
         android:icon="@drawable/ic_talkgroup"
         android:title="@string/talkgroupsTitle"

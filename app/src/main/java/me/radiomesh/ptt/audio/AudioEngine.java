@@ -166,6 +166,9 @@ public final class AudioEngine {
 
     private static final class Rx {
         final ArrayDeque<byte[]> frames = new ArrayDeque<>();
+        /** A replayed recording: all frames queued up front, never trimmed. */
+        boolean replay;
+        Runnable onDone;
         short[] leftover = new short[0];
         Opus.Decoder decoder;
         boolean playing;
@@ -195,7 +198,7 @@ public final class AudioEngine {
                 mStreams.put(s.id, rx);
             }
             rx.frames.addAll(frames);
-            while (rx.frames.size() > MAX_QUEUE) rx.frames.pollFirst();
+            while (!rx.replay && rx.frames.size() > MAX_QUEUE) rx.frames.pollFirst();
             ensurePlayer();
             mLock.notifyAll();
         }
@@ -245,7 +248,10 @@ public final class AudioEngine {
                         Rx r = e.getValue();
                         boolean done = r.ended && r.frames.isEmpty() && r.leftover.length == 0;
                         boolean stale = !r.playing && System.currentTimeMillis() - r.started > 5000 && r.frames.isEmpty();
-                        if ((done || stale) && r.decoder != null) r.decoder.release();
+                        if (done || stale) {
+                            if (r.decoder != null) r.decoder.release();
+                            if (r.onDone != null) r.onDone.run();
+                        }
                         return done || stale;
                     });
                     for (Rx r : mStreams.values()) {
@@ -331,6 +337,36 @@ public final class AudioEngine {
         short[] rest = new short[pcm.length - n];
         System.arraycopy(pcm, n, rest, 0, rest.length);
         r.leftover = rest;
+    }
+
+    /** Plays a recorded transmission (mixed with any live audio). {@code onDone} runs on the audio thread. */
+    public void playRecording(Recordings recs, Recordings.Recording rec, Runnable onDone) {
+        List<byte[]> frames = recs.frames(rec);
+        synchronized (mLock) {
+            Rx rx = new Rx();
+            rx.replay = true;
+            rx.ended = true;
+            rx.onDone = onDone;
+            rx.frames.addAll(frames);
+            Rx old = mStreams.put("replay", rx);
+            if (old != null) {
+                old.frames.clear();
+                if (old.onDone != null) old.onDone.run();
+            }
+            ensurePlayer();
+            mLock.notifyAll();
+        }
+    }
+
+    public void stopReplay() {
+        synchronized (mLock) {
+            Rx r = mStreams.get("replay");
+            if (r != null) {
+                r.frames.clear();
+                r.leftover = new short[0];
+            }
+            mLock.notifyAll();
+        }
     }
 
     public void release() {

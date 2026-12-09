@@ -348,6 +348,10 @@
     <string name="serverUnreachable">Server unreachable (retrying) · local mesh OK</string>
     <string name="serverUnreachableWhy">Server unreachable: %1$s (retrying) · local mesh OK</string>
     <string name="serverTest">Test connection</string>
+    <string name="replayMenu">Replay</string>
+    <string name="replayTitle">Last %1$d transmissions</string>
+    <string name="replayEmpty">Nothing received yet. Transmissions you hear are kept here (in memory only) so you can play them again.</string>
+    <string name="replayPlay">Play</string>
     <string name="serverTesting">Testing %1$s</string>
     <string name="serverTestingWait">Checking DNS, TCP, TLS, HTTP and WebSocket…</string>
     <string name="privateFrom">%1$s (private)</string>

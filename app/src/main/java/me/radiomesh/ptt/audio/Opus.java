@@ -200,7 +200,7 @@ final class Opus {
         return b.array();
     }
 
-    static List<byte[]> unpack(byte[] payload) {
+    public static List<byte[]> unpack(byte[] payload) {
         List<byte[]> out = new ArrayList<>();
         if (payload.length < 1) return out;
         ByteBuffer b = ByteBuffer.wrap(payload);

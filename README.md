@@ -44,6 +44,8 @@ Alerts tabs and policy keys, and talks to the Android apps over the same encrypt
   (every 4 minutes by default), so the phone has no timers and no wake lock and can sleep.
   Audio hardware and wake locks are used only while someone is talking. The server sends voice
   only for the talkgroup you're on (unless "Hear all talkgroups" is on).
+- **Replay**: the last 30 received transmissions can be played again (tap *Last:* on the radio
+  display, or the replay button). Kept in memory only, never written to storage.
 - **Radio UI from Radiomesh PTT**: big PTT button, talker/last-talker display, talk-permit tones,
   toggle mode, transmit limit, hold-to-alert button, Alerts tab (preset and custom
   alarm/notice/text messages), Samsung XCover/Top keys, emergency key.

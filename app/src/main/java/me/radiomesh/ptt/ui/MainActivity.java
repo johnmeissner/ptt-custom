@@ -90,6 +90,7 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
     private View mRadioPage, mPeersPage, mAlertsPage;
     private AlertsPage mAlerts;
     private PeersPage mPeers;
+    private ReplayDialog mReplay;
     private int mTicks;
     private long mShownAlertTime;
 
@@ -150,6 +151,8 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
         mLcdTalkerLabel = findViewById(R.id.lcdTalkerLabel);
         mLcdLast = findViewById(R.id.lcdLast);
         mLcdServer = findViewById(R.id.lcdServer);
+        mReplay = new ReplayDialog(this, () -> mService);
+        mLcdLast.setOnClickListener(v -> mReplay.show()); // tap "Last: …" to replay
         mLcdServer.setOnClickListener(v -> ServersDialog.show(this, this::afterSetupChange)); // tap: servers + Test
         mPtt = findViewById(R.id.ptt);
         mTabs = findViewById(R.id.tabs);
@@ -538,6 +541,7 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
         renderAlert(s == null ? null : s.getActiveAlert());
         mAlerts.render(s, online);
         if (mPeersPage.getVisibility() == View.VISIBLE) mPeers.render(s);
+        mReplay.refresh();
         renderBadge();
 
         // PTT button
@@ -673,6 +677,9 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
         int id = item.getItemId();
         if (id == R.id.menuServers) {
             ServersDialog.show(this, this::afterSetupChange);
+            return true;
+        } else if (id == R.id.menuReplay) {
+            mReplay.show();
             return true;
         } else if (id == R.id.menuTalkgroups) {
             TalkgroupsDialog.show(this, this::afterSetupChange);
