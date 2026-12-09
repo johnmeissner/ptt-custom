@@ -662,7 +662,8 @@ public final class MeshNode {
         @Override
         public void onLinkUp(UdpTransport.UdpLink link, boolean isNew) {
             post(() -> {
-                log("link up: " + Bytes.hex(link.node, 0, 4) + " " + link.describe());
+                log("link up: " + Bytes.hex(link.node, 0, 4) + " " + link.describe() + " their="
+                        + Bytes.hex(link.theirEph, 0, 3));
                 // Introduce ourselves and pass on what we know, so the new neighbour can reach the
                 // rest of the mesh through us.
                 Frame a = Announce.build(id, cfg.mesh, cfg.name, tags(), cfg.relay ? Announce.FLAG_RELAY : 0,
@@ -749,7 +750,8 @@ public final class MeshNode {
         byte[] b = f.encode();
         if (f.isUnicast()) {
             UdpTransport.UdpLink direct = udp == null ? null : udp.link(f.dst);
-            boolean directFresh = direct != null && System.currentTimeMillis() - direct.lastRx < 20000;
+            // Rely on the direct path alone only once data has actually come back over it.
+            boolean directFresh = direct != null && System.currentTimeMillis() - direct.lastDataRx < 20000;
             if (direct != null) direct.send(b);
             if (directFresh) return;
             boolean viaServer = serverUp() && (onServer(f.dst) || (f.flags & Frame.FLAG_STORE) != 0);
@@ -1249,7 +1251,7 @@ public final class MeshNode {
         for (int i = 0; i < 15; i++) {
             schedule(() -> {
                 if (udp == null || udp.link(node) != null) return;
-                for (InetSocketAddress c : cands) udp.hello(c, Link.Kind.DIRECT);
+                for (InetSocketAddress c : cands) udp.hello(c, node, Link.Kind.DIRECT);
             }, i * 300L);
         }
     }

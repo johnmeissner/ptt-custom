@@ -65,11 +65,11 @@ android {
     productFlavors {
         mdm {
             dimension 'edition'
-            applicationId 'me.radiomesh.meshptt.mdm'    // "Mesh PTT (Managed)"
+            applicationId 'me.radiomesh.ptt.mesh.mdm'    // "Mesh PTT (Managed)"
         }
         user {
             dimension 'edition'
-            applicationId 'me.radiomesh.meshptt.user'   // "Mesh PTT (User)"
+            applicationId 'me.radiomesh.ptt.mesh.user'   // "Mesh PTT (User)"
         }
     }
 

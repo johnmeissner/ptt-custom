@@ -8,13 +8,15 @@ connect phones across the internet and through NAT, and federate with each other
 Same radio screen, alerts and MDM approach as Radiomesh PTT (the Mumble-based app), with a new
 transport underneath.
 
-| App | App ID |
+| App | App ID / file |
 |---|---|
-| **Mesh PTT (Managed)** | `me.radiomesh.meshptt.mdm` |
-| **Mesh PTT (User)** | `me.radiomesh.meshptt.user` |
+| **Mesh PTT (Managed)** — Android | `me.radiomesh.ptt.mesh.mdm` |
+| **Mesh PTT (User)** — Android | `me.radiomesh.ptt.mesh.user` |
+| **Mesh PTT for Windows** | installer or portable zip ([desktop/](desktop/)) |
 
-Both install side by side (and next to Radiomesh PTT), each with its own MDM managed
-configuration. Android 10 or newer.
+The two Android apps install side by side (and next to Radiomesh PTT), each with its own MDM
+managed configuration; Android 10 or newer. The Windows app has the same radio screen, Peers and
+Alerts tabs and policy keys, and talks to the Android apps over the same encrypted mesh.
 
 ## Features
 
@@ -67,7 +69,8 @@ How it works on the wire: [PROTOCOL.md](PROTOCOL.md).
 
 Every push to `main` is built by GitHub Actions and published on the [Releases](../../releases)
 page with the commits since the previous release as release notes:
-`mesh-ptt-mdm-<version>.apk` and `mesh-ptt-user-<version>.apk`, signed with the repository's
+`mesh-ptt-mdm-<version>.apk`, `mesh-ptt-user-<version>.apk`, `MeshPTT-Setup-<version>.exe` and
+`MeshPTT-<version>-portable.zip`. The APKs are signed with the repository's
 release key (`SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
 `SIGNING_KEY_PASSWORD` secrets). Versions are `<VERSION file>.<build number>`.
 

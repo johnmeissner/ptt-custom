@@ -6,3 +6,9 @@ local.properties
 *.class
 *.jks
 *.keystore
+__pycache__/
+*.pyc
+desktop/build/
+desktop/dist/
+desktop/out/
+desktop/mesh_ptt/_version.py

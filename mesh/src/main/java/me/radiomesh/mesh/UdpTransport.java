@@ -235,6 +235,15 @@ final class UdpTransport {
     /** Starts (or answers) a handshake with whoever is at {@code to}. */
     void hello(InetSocketAddress to, byte[] expectNode, boolean reply) {
         byte[] eph;
+        if (expectNode != null) {
+            // Already linked (e.g. the link came up while hellos to other candidate addresses
+            // were still going out): keep its key, or the other side would rekey and flap.
+            UdpLink l = links.get(Bytes.hex(expectNode));
+            if (l != null && l.up) {
+                sendHello(to, l.myEph, reply);
+                return;
+            }
+        }
         String peerKey = expectNode != null ? Bytes.hex(expectNode) : "addr:" + key(to);
         synchronized (pendingEph) {
             eph = pendingEph.get(peerKey);
@@ -250,6 +259,12 @@ final class UdpTransport {
     void hello(InetSocketAddress to, Link.Kind kind) {
         addrKind.put(key(to), kind);
         hello(to, null, false);
+    }
+
+    /** Hello to one of several candidate addresses of a known phone: same ephemeral key for all. */
+    void hello(InetSocketAddress to, byte[] node, Link.Kind kind) {
+        addrKind.put(key(to), kind);
+        hello(to, node, false);
     }
 
     private void sendHello(InetSocketAddress to, byte[] ephPriv, boolean reply) {
@@ -349,6 +364,7 @@ final class UdpTransport {
         byte[] frame = Crypto.open(l.recvKey, nonce, hdr, Arrays.copyOfRange(d, 17, d.length));
         l.commitCounter(ctr);
         l.lastRx = System.currentTimeMillis();
+        l.lastDataRx = l.lastRx;
         if (!from.equals(l.addr)) l.addr = from; // peer roamed (NAT rebinding, new Wi-Fi address)
         if (frame.length > 0) cb.onUdpFrame(l, frame);
     }
@@ -419,6 +435,8 @@ final class UdpTransport {
         private long maxRecv;
         private final java.util.BitSet window = new java.util.BitSet(1024);
         volatile long lastRx = System.currentTimeMillis();
+        /** Last authenticated data packet: proves both sides hold the same session keys. */
+        volatile long lastDataRx;
         volatile long lastTx;
         volatile boolean up = true;
         final long created = System.currentTimeMillis();

@@ -1,0 +1,8 @@
+# Mesh PTT for Windows (Python 3.12)
+PySide6-Essentials==6.8.1
+opuslib==3.0.1
+numpy==2.2.6       # pinned: newer numpy needs newer PyInstaller hooks
+sounddevice>=0.5
+cryptography>=42
+pynput>=1.7.7
+bleak>=0.22

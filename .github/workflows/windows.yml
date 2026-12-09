@@ -1,0 +1,80 @@
+name: Windows app
+
+# Builds Mesh PTT for Windows: opus.dll from Xiph source, the app with PyInstaller, an Inno
+# Setup installer and a portable zip, and self-tests the built exe. Reused by build.yml (which
+# releases the result); can also be run on its own.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: desktop/requirements.txt
+
+      - name: Version
+        id: version
+        run: echo "version=$(tr -d '[:space:]' < VERSION).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build opus.dll (Xiph Opus 1.5.2)
+        run: |
+          git clone --depth 1 -b v1.5.2 https://github.com/xiph/opus "$RUNNER_TEMP/opus"
+          cmake -S "$RUNNER_TEMP/opus" -B "$RUNNER_TEMP/opus/build" -A x64 -DBUILD_SHARED_LIBS=ON \
+            -DOPUS_BUILD_PROGRAMS=OFF -DOPUS_BUILD_TESTING=OFF
+          cmake --build "$RUNNER_TEMP/opus/build" --config Release
+          mkdir -p desktop/build
+          cp "$RUNNER_TEMP/opus/build/Release/opus.dll" desktop/build/
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r desktop/requirements.txt "pyinstaller>=6.11" pillow
+
+      - name: Build the app (PyInstaller)
+        working-directory: desktop
+        run: |
+          python packaging/version_info.py "${{ steps.version.outputs.version }}"
+          QT_QPA_PLATFORM=offscreen python packaging/make_icon.py build/app.ico
+          pyinstaller --noconfirm packaging/mesh-ptt.spec
+
+      - name: Self-test the built exe
+        working-directory: desktop
+        run: |
+          export MESH_SELFTEST_OUT="$RUNNER_TEMP/selftest.txt"
+          code=0
+          timeout 120 "dist/Mesh PTT/Mesh PTT.exe" --selftest || code=$?
+          cat "$RUNNER_TEMP/selftest.txt" || { echo "::error::self-test produced no output"; exit 1; }
+          grep -q "selftest ok" "$RUNNER_TEMP/selftest.txt" || { echo "::error::self-test failed"; exit 1; }
+          [ "$code" = 0 ] || { echo "::error::the app exited with code $code (crash on exit?)"; exit 1; }
+          cat "$RUNNER_TEMP/selftest.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Installer (Inno Setup) and portable zip
+        working-directory: desktop
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          [ -x "$iscc" ] || { choco install innosetup -y --no-progress >/dev/null; }
+          "$iscc" "//DAppVersion=$v" packaging/installer.iss
+          (cd dist && 7z a -tzip "../out/MeshPTT-$v-portable.zip" "Mesh PTT" >/dev/null)
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesh-ptt-windows
+          path: desktop/out/*
+          if-no-files-found: error

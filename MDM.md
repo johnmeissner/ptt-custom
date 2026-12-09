@@ -1,12 +1,15 @@
-# Managed configuration (MDM / Android Enterprise)
+# Managed configuration (MDM / Android Enterprise, Windows policy)
 
 Mesh PTT comes as two Android apps that install side by side (and next to the
-Mumble-based Radiomesh PTT), each with its own managed configuration:
+Mumble-based Radiomesh PTT), each with its own managed configuration, and a
+Windows app that reads the same keys from a policy file or the registry (see
+*Windows* at the end):
 
-| App ID | Name |
-|---|---|
-| `me.radiomesh.meshptt.mdm` | Mesh PTT (Managed) |
-| `me.radiomesh.meshptt.user` | Mesh PTT (User) |
+| App | ID / install | Name |
+|---|---|---|
+| Android | `me.radiomesh.ptt.mesh.mdm` | Mesh PTT (Managed) |
+| Android | `me.radiomesh.ptt.mesh.user` | Mesh PTT (User) |
+| Windows | `MeshPTT-Setup-<version>.exe` or portable zip | Mesh PTT |
 
 They're configured through Android
 [managed configurations](https://developer.android.com/work/managed-configurations).
@@ -209,7 +212,7 @@ with `openssl rand -base64 32`.
 
 Install Google's [Test DPC](https://github.com/googlesamples/android-testdpc),
 make it device or profile owner, then *Manage app restrictions* →
-`me.radiomesh.meshptt.mdm`.
+`me.radiomesh.ptt.mesh.mdm`.
 
 ## Samsung XCover key
 
@@ -227,6 +230,23 @@ app in the background, map the key to the app:
   confirm, or plays the "denied" tone if it couldn't send (offline, or another
   alarm in the last 5 s). Set `talkKey` to 1079 instead to make it a PTT key.
 - **With Knox Service Plugin (managed key mapping):** set the package name to
-  `me.radiomesh.meshptt.mdm`, *Use Samsung Intent* = true, or custom intents
+  `me.radiomesh.ptt.mesh.mdm`, *Use Samsung Intent* = true, or custom intents
   `me.radiomesh.ptt.action.PTT_PRESS` / `me.radiomesh.ptt.action.PTT_RELEASE`.
 
+## Windows
+
+The Windows app reads the same keys (where they apply to a PC) from:
+
+* `%ProgramData%\Mesh PTT\policy.json` — one JSON object, e.g. the AMAPI example above
+  (deploy with Intune, GPO, SCCM, …), and/or
+* the registry `HKLM\SOFTWARE\Policies\Radiomesh\MeshPTT`: one value per key (REG_SZ /
+  REG_DWORD; lists as a JSON string), or a REG_SZ value `Policy` holding the whole JSON
+  document. Registry values win.
+
+The policy is re-read every 30 seconds. Desktop-only settings: `ptt_hotkey` (global
+hold-to-talk key, e.g. `f8`, `ctrl_r`, `pause`, `mouse_x1` / `mouse_x2` mouse buttons), `space_ptt`,
+`input_device` / `output_device` (device names), `output_volume`, `minimize_to_tray`. Android-only
+keys (Samsung keys, Bluetooth headset audio routing) are ignored.
+
+Silent install: `MeshPTT-Setup-<version>.exe /VERYSILENT /ALLUSERS` (an all-users install also
+adds a Windows Firewall rule so other radios on the LAN can reach the PC directly).

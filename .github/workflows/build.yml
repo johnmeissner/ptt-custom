@@ -1,7 +1,8 @@
 name: Build & release APK
 
 # Every push runs the mesh tests (against the coordination server, built from
-# johnmeissner/ptt-coord-server) and builds both Android apps, signed. Pushes to main publish
+# johnmeissner/ptt-coord-server), builds both Android apps (signed) and the Windows app, and
+# tests the Windows app against the Android core. Pushes to main publish
 # them as a GitHub Release (tag v<version>) whose notes list the commits since the last one.
 
 on:
@@ -92,7 +93,7 @@ jobs:
             [ -n "$apk" ] || { echo "::error::no $edition APK"; exit 1; }
             pkg=$("$bt/aapt2" dump packagename "$apk")
             echo "APK ($edition): $apk -> $pkg"
-            [ "$pkg" = "me.radiomesh.meshptt.$edition" ] || { echo "::error::unexpected package id '$pkg'"; exit 1; }
+            [ "$pkg" = "me.radiomesh.ptt.mesh.$edition" ] || { echo "::error::unexpected package id '$pkg'"; exit 1; }
             "$bt/apksigner" verify --print-certs "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
             cp "$apk" "out/mesh-ptt-$edition-${{ steps.version.outputs.version }}.apk"
           done
@@ -103,8 +104,54 @@ jobs:
           path: out/*.apk
           if-no-files-found: error
 
+  windows:
+    name: Windows app
+    uses: ./.github/workflows/windows.yml
+
+  desktop-test:
+    name: Windows app tests (mesh interop + UI, on Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libopus0 libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3 >/dev/null
+          pip install -q "PySide6-Essentials==6.8.1" "numpy==2.2.6" opuslib "cryptography>=42"
+          git clone --depth 1 https://github.com/johnmeissner/ptt-coord-server "$RUNNER_TEMP/coord"
+          (cd "$RUNNER_TEMP/coord" && go build -o "$RUNNER_TEMP/ptt-coord-server" .)
+          chmod +x ./gradlew && ./gradlew --console=plain :mesh:testClasses
+      - name: Policy / config
+        run: python desktop/tests/test_policy.py
+      - name: Interop with the Android core (server, UDP, federation)
+        env:
+          PTT_COORD_SERVER: ${{ runner.temp }}/ptt-coord-server
+          MESH_JAVA_CP: mesh/build/classes/java/main:mesh/build/classes/java/test
+        run: python desktop/tests/test_interop.py
+      - name: UI end to end (offscreen) with an Android peer
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PTT_COORD_SERVER: ${{ runner.temp }}/ptt-coord-server
+          MESH_JAVA_CP: mesh/build/classes/java/main:mesh/build/classes/java/test
+        run: python desktop/tests/e2e_ui.py "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-ui-screenshots
+          path: ${{ runner.temp }}/shots/*.png
+
   release:
-    needs: build
+    needs: [build, windows, desktop-test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -115,6 +162,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: mesh-ptt-apk
+          path: out
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mesh-ptt-windows
           path: out
 
       - name: Write release notes
@@ -135,11 +187,13 @@ jobs:
             echo
             echo "| File | What |"
             echo "|---|---|"
-            echo "| \`mesh-ptt-mdm-$VERSION.apk\` | App ID \`me.radiomesh.meshptt.mdm\`, *Mesh PTT (Managed)* |"
-            echo "| \`mesh-ptt-user-$VERSION.apk\` | App ID \`me.radiomesh.meshptt.user\`, *Mesh PTT (User)* |"
+            echo "| \`mesh-ptt-mdm-$VERSION.apk\` | App ID \`me.radiomesh.ptt.mesh.mdm\`, *Mesh PTT (Managed)* |"
+            echo "| \`mesh-ptt-user-$VERSION.apk\` | App ID \`me.radiomesh.ptt.mesh.user\`, *Mesh PTT (User)* |"
+            echo "| \`MeshPTT-Setup-$VERSION.exe\` | Windows installer (silent: \`/VERYSILENT /ALLUSERS\`) |"
+            echo "| \`MeshPTT-$VERSION-portable.zip\` | Windows, no install: unzip and run *Mesh PTT.exe* |"
             echo
-            echo "Both install side by side (and next to Radiomesh PTT), each with its own MDM managed configuration."
-            echo "Policy keys: [MDM.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/MDM.md). Coordination server: [ptt-coord-server](https://github.com/${GITHUB_REPOSITORY_OWNER}/ptt-coord-server/releases)."
+            echo "The two Android apps install side by side (and next to Radiomesh PTT), each with its own MDM managed configuration. Android and Windows talk to each other."
+            echo "Policy keys (Android MDM and Windows policy): [MDM.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/MDM.md). Coordination server: [ptt-coord-server](https://github.com/${GITHUB_REPOSITORY_OWNER}/ptt-coord-server/releases)."
           } > notes.md
           cat notes.md >> "$GITHUB_STEP_SUMMARY"
 
