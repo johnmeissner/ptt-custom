@@ -70,29 +70,16 @@ final class PeersPage {
                 ? R.string.peersOffline : R.string.peersNone);
     }
 
+    /** How the peer is reached (e.g. "Local network (direct)", "Through server PTT 1 → ptt2"), or when last seen. */
     private String status(Peer p) {
         String via;
-        switch (p.via) {
-            case SERVER:
-                via = mActivity.getString(R.string.viaServer);
-                break;
-            case LAN:
-                via = mActivity.getString(R.string.viaLan);
-                break;
-            case DIRECT:
-                via = mActivity.getString(R.string.viaDirect);
-                break;
-            case STATIC:
-                via = mActivity.getString(R.string.viaStatic);
-                break;
-            case RELAY:
-                via = mActivity.getString(R.string.viaRelay);
-                break;
-            default:
-                long seen = Math.max(p.lastHeard, p.announced);
-                via = seen > 0 ? mActivity.getString(R.string.peerLastSeen, DateUtils.getRelativeTimeSpanString(seen,
-                        System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE))
-                        : mActivity.getString(R.string.stateOffline);
+        if (p.isOnline()) {
+            via = p.route();
+        } else {
+            long seen = Math.max(p.lastHeard, p.announced);
+            via = seen > 0 ? mActivity.getString(R.string.peerLastSeen, DateUtils.getRelativeTimeSpanString(seen,
+                    System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE))
+                    : mActivity.getString(R.string.stateOffline);
         }
         return via + " · " + p.shortId();
     }

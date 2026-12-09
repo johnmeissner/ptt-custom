@@ -199,6 +199,8 @@ public final class MeshNode {
     });
     private final Map<String, Peer> peers = new HashMap<>();
     private final Set<String> serverPresent = new HashSet<>();
+    /** Node hex -> ID of the server it's connected to (from the server; guarded by serverPresent). */
+    private final Map<String, String> serverWhere = new HashMap<>();
     private final LinkedHashMap<String, Long> seen = new LinkedHashMap<String, Long>(1024, 0.75f, false) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Long> e) {
@@ -655,6 +657,7 @@ public final class MeshNode {
                 log("server " + link.config.name + " down: " + reason);
                 synchronized (serverPresent) {
                     serverPresent.clear();
+                    serverWhere.clear();
                 }
                 refreshVia();
                 scheduleReconnect();
@@ -673,11 +676,28 @@ public final class MeshNode {
             post(() -> {
                 if (link != server) return;
                 synchronized (serverPresent) {
-                    if (snapshot) serverPresent.clear();
+                    if (snapshot) {
+                        serverPresent.clear();
+                        serverWhere.clear();
+                    }
                     for (byte[] n : nodes) {
                         if (joined) serverPresent.add(Bytes.hex(n));
-                        else serverPresent.remove(Bytes.hex(n));
+                        else {
+                            serverPresent.remove(Bytes.hex(n));
+                            serverWhere.remove(Bytes.hex(n));
+                        }
                     }
+                }
+                refreshVia();
+            });
+        }
+
+        @Override
+        public void onWhere(ServerLink link, Map<String, String> where) {
+            post(() -> {
+                if (link != server) return;
+                synchronized (serverPresent) {
+                    serverWhere.putAll(where);
                 }
                 refreshVia();
             });
@@ -982,22 +1002,42 @@ public final class MeshNode {
     private void refreshVia() {
         boolean changed = false;
         long now = System.currentTimeMillis();
+        ServerLink srv = server;
+        String myServer = srv != null && serverUp() ? srv.config.name : null;
+        String myServerId = srv != null ? srv.serverId : null;
         synchronized (peers) {
             for (Peer p : peers.values()) {
                 Peer.Via v = Peer.Via.OFFLINE;
+                String viaServer = null, peerServer = null, relay = null;
                 UdpTransport.UdpLink l = udp == null ? null : udp.link(p.nodeId);
                 if (l != null) {
                     v = l.kind == Link.Kind.LAN ? Peer.Via.LAN : l.kind == Link.Kind.STATIC ? Peer.Via.STATIC : Peer.Via.DIRECT;
                 } else if (serverUp() && onServer(p.nodeId)) {
                     v = Peer.Via.SERVER;
+                    viaServer = myServer;
+                    synchronized (serverPresent) {
+                        peerServer = serverWhere.get(p.idHex());
+                    }
                 } else if (p.path != null && p.path.isUp() && p.path.kind() != Link.Kind.SERVER
                         && now - p.lastHeard < RELAY_HEARD_TTL) {
                     v = Peer.Via.RELAY;
+                    if (p.path instanceof UdpTransport.UdpLink) {
+                        Peer r = peers.get(Bytes.hex(((UdpTransport.UdpLink) p.path).node));
+                        if (r != null) relay = r.displayName();
+                    }
                 } else if (serverUp() && now - p.relayedViaServer < RELAY_HEARD_TTL) {
                     v = Peer.Via.RELAY; // a LAN phone bridged onto the server by another phone
+                    viaServer = myServer;
                 }
-                if (v != p.via) {
+                boolean same = peerServer != null && peerServer.equals(myServerId);
+                if (v != p.via || !java.util.Objects.equals(viaServer, p.viaServer)
+                        || !java.util.Objects.equals(peerServer, p.peerServer) || same != p.sameServer
+                        || !java.util.Objects.equals(relay, p.relayName)) {
                     p.via = v;
+                    p.viaServer = viaServer;
+                    p.peerServer = peerServer;
+                    p.sameServer = same;
+                    p.relayName = relay;
                     changed = true;
                 }
             }

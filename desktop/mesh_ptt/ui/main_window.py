@@ -264,8 +264,6 @@ class MainWindow(QMainWindow):
         self._peer_sig = None
         return page
 
-    _VIA = {"server": "Online via server", "lan": "Nearby (local network)", "direct": "Direct",
-            "static": "Linked site", "relay": "Via relay"}
 
     def _render_peers(self, s):
         tg = s.current
@@ -273,7 +271,7 @@ class MainWindow(QMainWindow):
         peers = self.radio.peers(None if show_all else tg)
         online = sum(1 for p in peers if p.online)
         self.peers_title.setText((f"ALL PEERS" if show_all else tg.name.upper()) + f" · {online} OF {len(peers)} ONLINE")
-        sig = tuple((p.node_id, p.name, p.via) for p in peers)
+        sig = tuple((p.node_id, p.name, p.via, p.route) for p in peers)
         if sig == self._peer_sig:
             return
         self._peer_sig = sig
@@ -291,7 +289,7 @@ class MainWindow(QMainWindow):
             n = QLabel(p.display_name)
             n.setStyleSheet(f"font-size:16px; color:{S.TEXT if p.online else S.TEXT2}; background:transparent;")
             if p.online:
-                st = self._VIA.get(p.via, p.via)
+                st = p.route
             else:
                 seen = max(p.last_heard, p.announced / 1000)
                 st = "Offline" + (f" · seen {time.strftime('%d %b %H:%M', time.localtime(seen))}" if seen else "")

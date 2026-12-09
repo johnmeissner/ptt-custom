@@ -225,7 +225,7 @@ def ping(s: ServerConfig, timeout: float = 3.0) -> float:
 
 
 C_HELLO, C_SUBSCRIBE, C_FRAME = 0x01, 0x02, 0x03
-S_CHALLENGE, S_WELCOME, S_PRESENCE, S_JOINED, S_LEFT, S_FRAME, S_ERROR, S_SERVERS = range(0x81, 0x89)
+S_CHALLENGE, S_WELCOME, S_PRESENCE, S_JOINED, S_LEFT, S_FRAME, S_ERROR, S_SERVERS, S_WHERE = range(0x81, 0x8A)
 
 
 class ServerLink:
@@ -291,6 +291,14 @@ class ServerLink:
             self.cb.on_server_frame(self, r.rest())
         elif op == S_SERVERS:
             self.cb.on_servers(self, [r.str8() for _ in range(r.u8())])
+        elif op == S_WHERE:
+            where = {}
+            for _ in range(r.u16()):
+                node = r.raw(16).hex()
+                where[node] = r.str8()
+            on_where = getattr(self.cb, "on_where", None)
+            if on_where:
+                on_where(self, where)
 
     def subscribe(self, tags):
         tags = list(tags)[:255]

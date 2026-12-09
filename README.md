@@ -23,7 +23,9 @@ Alerts tabs and policy keys, and talks to the Android apps over the same encrypt
 - **Talkgroups defined by keys**: a talkgroup is a name and a symmetric key. Phones with the same
   key hear each other. Keys are set in the app (Generate / Copy) or pushed by MDM.
 - **Peers in talkgroups**: the Peers tab lists who is in the current talkgroup (or everyone),
-  online or offline, and how they're reachable (server, local network, direct, relay).
+  online or offline, and how each one is connected: "Local network (direct)", "Direct over the
+  internet", "Direct (fixed address)", "Through server PTT 1" (same server), "Through server
+  PTT 1 → ptt2" (on another, federated server), or "Relayed by <phone>".
 - **Private calls and messages**: tap a peer to talk privately (PTT goes to them until the call
   goes quiet) or send a message. Messages to offline phones are kept by the server and
   delivered when they come back.

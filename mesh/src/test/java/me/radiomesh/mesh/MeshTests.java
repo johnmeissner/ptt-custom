@@ -337,6 +337,8 @@ public final class MeshTests {
         MeshNode c = node(pc, List.of(RADIO), List.of(url), List.of(), 0, null);
         waitFor(() -> knows(a, b) && knows(a, c) && knows(b, a) && knows(c, a), 5000, "announces via server");
         eq(a.peer(b.identity().nodeId).via, Peer.Via.SERVER, "via server");
+        waitFor(() -> a.peer(b.identity().nodeId).route().startsWith("Through server ")
+                && a.peer(b.identity().nodeId).sameServer, 3000, "same-server route");
         eq(a.peersIn(LOCAL).size(), 1, "talkgroup members");
 
         talk(a, LOCAL, "one", "two", "three");
@@ -390,6 +392,12 @@ public final class MeshTests {
         MeshNode a = node(pa, List.of(LOCAL), List.of(s1), List.of(), 0, null);
         MeshNode b = node(pb, List.of(LOCAL), List.of(s2), List.of(), 0, null);
         waitFor(() -> knows(a, b) && knows(b, a), 10000, "peers across federation");
+        // Each sees the other is on the other server: "Through server <its server> → <peer's server>".
+        String s1Name = new ServerConfig(s1).name, s2Name = new ServerConfig(s2).name;
+        waitFor(() -> ("Through server " + s1Name + " → fed2").equals(a.peer(b.identity().nodeId).route()), 5000,
+                "route A->B (" + a.peer(b.identity().nodeId).route() + ")");
+        waitFor(() -> ("Through server " + s2Name + " → fed1").equals(b.peer(a.identity().nodeId).route()), 5000,
+                "route B->A");
         talk(a, LOCAL, "across");
         pb.expect("audio:across", 3000);
         // B learns about server 1 through federation gossip.

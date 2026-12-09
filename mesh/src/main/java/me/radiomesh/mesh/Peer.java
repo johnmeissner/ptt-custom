@@ -31,6 +31,14 @@ public final class Peer {
     public long lastHeard;
     public int hops;
     public Via via = Via.OFFLINE;
+    /** With via SERVER (or RELAY bridged through it): the server this phone is connected to, as configured. */
+    public String viaServer;
+    /** With via SERVER: the server the peer is connected to (its server ID), if the server said. */
+    public String peerServer;
+    /** True if the peer is connected to the same server as this phone. */
+    public boolean sameServer;
+    /** With via RELAY: the phone passing its traffic on, if known. */
+    public String relayName;
     /** Link the last announce arrived on (relay path), if not the server. */
     transient Link path;
     /** Last time a relayed frame from this phone came in through the server (bridged LAN phone). */
@@ -70,7 +78,35 @@ public final class Peer {
         p.lastHeard = lastHeard;
         p.hops = hops;
         p.via = via;
+        p.viaServer = viaServer;
+        p.peerServer = peerServer;
+        p.sameServer = sameServer;
+        p.relayName = relayName;
         return p;
+    }
+
+    /**
+     * How this phone reaches the peer, in words: "Local network (direct)", "Through server PTT 1",
+     * "Through server PTT 1 → ptt2", "Relayed by Bob", "Direct over the internet", "Fixed address".
+     */
+    public String route() {
+        switch (via) {
+            case LAN:
+                return "Local network (direct)";
+            case STATIC:
+                return "Direct (fixed address)";
+            case DIRECT:
+                return "Direct over the internet";
+            case SERVER:
+                if (viaServer == null) return "Through server";
+                if (peerServer == null || peerServer.isEmpty() || sameServer) return "Through server " + viaServer;
+                return "Through server " + viaServer + " → " + peerServer;
+            case RELAY:
+                if (relayName != null) return "Relayed by " + relayName;
+                return viaServer != null ? "Relayed by a phone on server " + viaServer : "Relayed";
+            default:
+                return "Offline";
+        }
     }
 
     public String displayName() {

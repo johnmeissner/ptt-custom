@@ -68,6 +68,31 @@ class Peer:
     path: object = None
     relayed_via_server: float = 0.0
     announce_frame: bytes | None = None
+    via_server: str | None = None    # this app's server, when reached through it
+    peer_server: str | None = None   # server the peer is connected to (its ID)
+    same_server: bool = False
+    relay_name: str | None = None    # phone relaying it, if known
+
+    @property
+    def route(self) -> str:
+        """How this app reaches the peer, in words."""
+        if self.via == VIA_LAN:
+            return "Local network (direct)"
+        if self.via == VIA_STATIC:
+            return "Direct (fixed address)"
+        if self.via == VIA_DIRECT:
+            return "Direct over the internet"
+        if self.via == VIA_SERVER:
+            if not self.via_server:
+                return "Through server"
+            if not self.peer_server or self.same_server:
+                return f"Through server {self.via_server}"
+            return f"Through server {self.via_server} \u2192 {self.peer_server}"
+        if self.via == VIA_RELAY:
+            if self.relay_name:
+                return f"Relayed by {self.relay_name}"
+            return f"Relayed by a phone on server {self.via_server}" if self.via_server else "Relayed"
+        return "Offline"
 
     @property
     def online(self) -> bool:
@@ -85,8 +110,11 @@ class Peer:
         return tag in self.tags
 
     def copy(self) -> "Peer":
-        return Peer(self.node_id, self.name, self.ed_public, self.prekey_id, self.prekey_public, self.announced,
-                    list(self.tags), self.last_heard, self.hops, self.via)
+        p = Peer(self.node_id, self.name, self.ed_public, self.prekey_id, self.prekey_public, self.announced,
+                 list(self.tags), self.last_heard, self.hops, self.via)
+        p.via_server, p.peer_server, p.same_server, p.relay_name = (
+            self.via_server, self.peer_server, self.same_server, self.relay_name)
+        return p
 
 
 @dataclass
@@ -177,6 +205,7 @@ class MeshNode:
         self.peers: dict = {}
         self._plock = threading.Lock()
         self.server_present: set = set()
+        self.server_where: dict = {}   # node hex -> ID of the server it's connected to
         self.seen: dict = {}
         self.rx: dict = {}
         self.early: dict = {}
@@ -437,6 +466,7 @@ class MeshNode:
             self.server_error = reason
             self._log(f"server {link.config.name} down: {reason}")
             self.server_present.clear()
+            self.server_where.clear()
             self._refresh_via()
             self._schedule_reconnect()
         self._post(f)
@@ -450,8 +480,19 @@ class MeshNode:
                 return
             if snapshot:
                 self.server_present.clear()
+                self.server_where.clear()
             for n in nodes:
                 (self.server_present.add if joined else self.server_present.discard)(n.hex())
+                if not joined:
+                    self.server_where.pop(n.hex(), None)
+            self._refresh_via()
+        self._post(f)
+
+    def on_where(self, link, where):
+        def f():
+            if link is not self.server:
+                return
+            self.server_where.update(where)
             self._refresh_via()
         self._post(f)
 
@@ -667,21 +708,32 @@ class MeshNode:
         changed = False
         now = time.time()
         up = self._server_up()
+        srv = self.server
+        my_server = srv.config.name if srv is not None and up else None
+        my_server_id = srv.server_id if srv is not None else None
         with self._plock:
             for p in self.peers.values():
                 v = VIA_OFFLINE
+                via_server = peer_server = relay = None
                 l = self.udp.link(p.node_id) if self.udp else None
                 if l is not None:
                     v = l.kind if l.kind in (VIA_LAN, VIA_STATIC) else VIA_DIRECT
                 elif up and self._on_server(p.node_id):
                     v = VIA_SERVER
+                    via_server = my_server
+                    peer_server = self.server_where.get(p.node_id.hex())
                 elif p.path is not None and p.path.is_up() and p.path.kind != "server" \
                         and now - p.last_heard < RELAY_HEARD_TTL:
                     v = VIA_RELAY
+                    r = self.peers.get(getattr(p.path, "node", b"").hex()) if getattr(p.path, "node", None) else None
+                    relay = r.display_name if r else None
                 elif up and now - p.relayed_via_server < RELAY_HEARD_TTL:
                     v = VIA_RELAY
-                if v != p.via:
-                    p.via = v
+                    via_server = my_server
+                same = peer_server is not None and peer_server == my_server_id
+                new = (v, via_server, peer_server, same, relay)
+                if new != (p.via, p.via_server, p.peer_server, p.same_server, p.relay_name):
+                    p.via, p.via_server, p.peer_server, p.same_server, p.relay_name = new
                     changed = True
         if changed:
             self.l.on_peers_changed()

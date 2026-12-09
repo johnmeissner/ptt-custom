@@ -9,7 +9,7 @@ import java.util.List;
 final class ServerLink implements Link {
     static final int C_HELLO = 0x01, C_SUBSCRIBE = 0x02, C_FRAME = 0x03;
     static final int S_CHALLENGE = 0x81, S_WELCOME = 0x82, S_PRESENCE = 0x83, S_JOINED = 0x84,
-            S_LEFT = 0x85, S_FRAME = 0x86, S_ERROR = 0x87, S_SERVERS = 0x88;
+            S_LEFT = 0x85, S_FRAME = 0x86, S_ERROR = 0x87, S_SERVERS = 0x88, S_WHERE = 0x89;
 
     interface Callback {
         void onServerUp(ServerLink link);
@@ -22,6 +22,10 @@ final class ServerLink implements Link {
         void onPresence(ServerLink link, List<byte[]> nodes, boolean snapshot, boolean joined);
 
         void onServers(ServerLink link, List<String> urls);
+
+        /** Which server each of these nodes is connected to (node hex -> server ID). */
+        default void onWhere(ServerLink link, java.util.Map<String, String> where) {
+        }
     }
 
     final ServerConfig config;
@@ -122,6 +126,16 @@ final class ServerLink implements Link {
                 List<String> urls = new ArrayList<>();
                 for (int i = 0; i < n; i++) urls.add(r.str8());
                 cb.onServers(this, urls);
+                break;
+            }
+            case S_WHERE: {
+                int n = r.u16();
+                java.util.Map<String, String> where = new java.util.HashMap<>();
+                for (int i = 0; i < n; i++) {
+                    String node = Bytes.hex(r.raw(16));
+                    where.put(node, r.str8());
+                }
+                cb.onWhere(this, where);
                 break;
             }
             default:

@@ -366,11 +366,6 @@
     <string name="peersTitleTg">%1$s · %2$d of %3$d online</string>
     <string name="peersOffline">Turn the radio on to see who is around.</string>
     <string name="peersNone">Nobody else here yet.</string>
-    <string name="viaServer">Online via server</string>
-    <string name="viaLan">Nearby (local network)</string>
-    <string name="viaDirect">Direct</string>
-    <string name="viaStatic">Linked site</string>
-    <string name="viaRelay">Via relay</string>
     <string name="peerLastSeen">Offline · seen %1$s</string>
     <string name="peerCall">Private call</string>
     <string name="peerMessage">Message</string>

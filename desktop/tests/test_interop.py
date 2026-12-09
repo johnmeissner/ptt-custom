@@ -233,6 +233,7 @@ def test_java_and_python_over_udp():
     w, pw = py_node("Windows", [("Local", LOCAL_KEY)], statics=[("127.0.0.1", pj)], port=pw_port)
     wait_for(lambda: online(w, j.id), 8, "UDP link")
     assert w.peer(j.id).via == "static"
+    assert w.peer(j.id).route == "Direct (fixed address)", w.peer(j.id).route
     j.cmd("talk Local over,udp")
     expect(pw.events, "AUDIO udp")
     talk(w, "Local", "back-over-udp")
@@ -262,6 +263,9 @@ def test_federated_windows_android():
     j = JavaPeer("Android", 0, s1, tgs=[("Local", LOCAL_KEY)])
     w, pw = py_node("Windows", [("Local", LOCAL_KEY)], [s2])
     wait_for(lambda: online(w, j.id), 10, "across federation")
+    # The Windows app shows the Android phone is on the other server.
+    wait_for(lambda: (w.peer(j.id).route or "").endswith("\u2192 f1"), 5, "route through f2 to f1")
+    assert w.peer(j.id).route.startswith("Through server "), w.peer(j.id).route
     j.cmd("talk Local fed")
     expect(pw.events, "AUDIO fed")
     w.stop()
