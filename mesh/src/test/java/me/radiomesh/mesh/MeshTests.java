@@ -88,6 +88,13 @@ public final class MeshTests {
         eq(new ServerConfig("ptt1.example.com").wsUri().toString(), "wss://ptt1.example.com:8443/v1/ws", "ws uri");
     }
 
+    static void testFederationLine() {
+        check(MeshNode.federationLine("{\"server\":\"a\"}").contains("off"), "off");
+        check(MeshNode.federationLine("{\"federated\":2,\"federation_known\":2}").contains("linked with 2 other servers"), "all");
+        check(MeshNode.federationLine("{\"federated\":0,\"federation_known\":1}").startsWith("✗"), "none");
+        check(MeshNode.federationLine("{\"federated\":0,\"federation_known\":0}").contains("no other servers"), "empty");
+    }
+
     static void testHkdfVector() {
         // RFC 5869 A.1
         byte[] okm = Crypto.hkdf(Bytes.unhex("000102030405060708090a0b0c"),

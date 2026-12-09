@@ -450,6 +450,21 @@ public final class MeshNode {
         }
     }
 
+    /** Describes the "federated"/"federation_known" counts of a /v1/ping reply, or "" if absent. */
+    static String federationLine(String json) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"federated\"\\s*:\\s*(\\d+)").matcher(json);
+        if (!m.find()) return "• Federation: off on this server (no FED_SECRET)\n";
+        int linked = Integer.parseInt(m.group(1));
+        java.util.regex.Matcher k = java.util.regex.Pattern.compile("\"federation_known\"\\s*:\\s*(\\d+)").matcher(json);
+        int known = k.find() ? Integer.parseInt(k.group(1)) : linked;
+        if (known == 0) return "• Federation: on, but no other servers configured or connected yet\n";
+        if (linked < known) {
+            return (linked == 0 ? "✗" : "•") + " Federation: linked with " + linked + " of " + known
+                    + " known servers; the server's log and /v1/stats say why the rest can't be reached\n";
+        }
+        return "✓ Federation: linked with " + linked + (linked == 1 ? " other server\n" : " other servers\n");
+    }
+
     /** Times GET /v1/ping on every server in parallel; unreachable ones go last. */
     static List<ServerConfig> rankByLatency(List<ServerConfig> servers) {
         long[] rtt = new long[servers.size()];
@@ -538,6 +553,11 @@ public final class MeshNode {
             int code = c.getResponseCode();
             if (code == 200) {
                 r.append(tls ? "✓ HTTPS: certificate trusted, /v1/ping OK\n" : "✓ HTTP: /v1/ping OK\n");
+                String body;
+                try (java.io.InputStream in = c.getInputStream()) {
+                    body = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                }
+                r.append(federationLine(body));
             } else {
                 r.append("✗ HTTP ").append(code).append(" from /v1/ping: this doesn't look like a PTT coordination server")
                         .append(" (wrong port, or a reverse proxy in front that doesn't forward to it?)\n");

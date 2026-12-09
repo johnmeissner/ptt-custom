@@ -630,6 +630,26 @@ class UdpTransport:
                 del self.pending[k]
 
 
+def federation_line(body: bytes) -> str:
+    """Describes the federation counts in a /v1/ping reply."""
+    import json
+    try:
+        d = json.loads(body.decode("utf-8", "replace"))
+    except ValueError:
+        d = {}
+    if "federated" not in d:
+        return "• Federation: off on this server (no FED_SECRET)"
+    linked = int(d.get("federated") or 0)
+    known = int(d.get("federation_known", linked) or 0)
+    if known == 0:
+        return "• Federation: on, but no other servers configured or connected yet"
+    if linked < known:
+        mark = "✗" if linked == 0 else "•"
+        return (f"{mark} Federation: linked with {linked} of {known} known servers; the server's log and "
+                "/v1/stats say why the rest can't be reached")
+    return f"✓ Federation: linked with {linked} other server" + ("" if linked == 1 else "s")
+
+
 def diagnose(s: ServerConfig) -> str:
     """Step-by-step check for the "Test" button: DNS, TCP, HTTPS /v1/ping, WebSocket handshake."""
     import http.client
@@ -661,10 +681,11 @@ def diagnose(s: ServerConfig) -> str:
             c = http.client.HTTPConnection(host, port, timeout=5)
         c.request("GET", "/v1/ping")
         r = c.getresponse()
-        r.read()
+        body = r.read()
         c.close()
         if r.status == 200:
             out.append("✓ HTTPS: certificate trusted, /v1/ping OK" if tls else "✓ HTTP: /v1/ping OK")
+            out.append(federation_line(body))
         else:
             out.append(f"✗ HTTP {r.status} from /v1/ping: not a PTT coordination server (wrong port, or a reverse proxy "
                        "that doesn't forward to it?)")
