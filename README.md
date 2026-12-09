@@ -10,8 +10,8 @@ transport underneath.
 
 | App | App ID / file |
 |---|---|
-| **Mesh PTT (Managed)** — Android | `me.radiomesh.ptt.mesh.mdm` |
-| **Mesh PTT (User)** — Android | `me.radiomesh.ptt.mesh.user` |
+| **Mesh PTT (Managed)** — Android | `me.radiomesh.meshptt.mdm` |
+| **Mesh PTT (User)** — Android | `me.radiomesh.meshptt.user` |
 | **Mesh PTT for Windows** | installer or portable zip ([desktop/](desktop/)) |
 
 The two Android apps install side by side (and next to Radiomesh PTT), each with its own MDM

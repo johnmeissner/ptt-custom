@@ -93,7 +93,7 @@ jobs:
             [ -n "$apk" ] || { echo "::error::no $edition APK"; exit 1; }
             pkg=$("$bt/aapt2" dump packagename "$apk")
             echo "APK ($edition): $apk -> $pkg"
-            [ "$pkg" = "me.radiomesh.ptt.mesh.$edition" ] || { echo "::error::unexpected package id '$pkg'"; exit 1; }
+            [ "$pkg" = "me.radiomesh.meshptt.$edition" ] || { echo "::error::unexpected package id '$pkg'"; exit 1; }
             "$bt/apksigner" verify --print-certs "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
             cp "$apk" "out/mesh-ptt-$edition-${{ steps.version.outputs.version }}.apk"
           done
@@ -187,8 +187,8 @@ jobs:
             echo
             echo "| File | What |"
             echo "|---|---|"
-            echo "| \`mesh-ptt-mdm-$VERSION.apk\` | App ID \`me.radiomesh.ptt.mesh.mdm\`, *Mesh PTT (Managed)* |"
-            echo "| \`mesh-ptt-user-$VERSION.apk\` | App ID \`me.radiomesh.ptt.mesh.user\`, *Mesh PTT (User)* |"
+            echo "| \`mesh-ptt-mdm-$VERSION.apk\` | App ID \`me.radiomesh.meshptt.mdm\`, *Mesh PTT (Managed)* |"
+            echo "| \`mesh-ptt-user-$VERSION.apk\` | App ID \`me.radiomesh.meshptt.user\`, *Mesh PTT (User)* |"
             echo "| \`MeshPTT-Setup-$VERSION.exe\` | Windows installer (silent: \`/VERYSILENT /ALLUSERS\`) |"
             echo "| \`MeshPTT-$VERSION-portable.zip\` | Windows, no install: unzip and run *Mesh PTT.exe* |"
             echo

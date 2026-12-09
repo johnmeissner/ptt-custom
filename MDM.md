@@ -7,8 +7,8 @@ Windows app that reads the same keys from a policy file or the registry (see
 
 | App | ID / install | Name |
 |---|---|---|
-| Android | `me.radiomesh.ptt.mesh.mdm` | Mesh PTT (Managed) |
-| Android | `me.radiomesh.ptt.mesh.user` | Mesh PTT (User) |
+| Android | `me.radiomesh.meshptt.mdm` | Mesh PTT (Managed) |
+| Android | `me.radiomesh.meshptt.user` | Mesh PTT (User) |
 | Windows | `MeshPTT-Setup-<version>.exe` or portable zip | Mesh PTT |
 
 They're configured through Android
@@ -212,7 +212,7 @@ with `openssl rand -base64 32`.
 
 Install Google's [Test DPC](https://github.com/googlesamples/android-testdpc),
 make it device or profile owner, then *Manage app restrictions* →
-`me.radiomesh.ptt.mesh.mdm`.
+`me.radiomesh.meshptt.mdm`.
 
 ## Samsung XCover key
 
@@ -230,7 +230,7 @@ app in the background, map the key to the app:
   confirm, or plays the "denied" tone if it couldn't send (offline, or another
   alarm in the last 5 s). Set `talkKey` to 1079 instead to make it a PTT key.
 - **With Knox Service Plugin (managed key mapping):** set the package name to
-  `me.radiomesh.ptt.mesh.mdm`, *Use Samsung Intent* = true, or custom intents
+  `me.radiomesh.meshptt.mdm`, *Use Samsung Intent* = true, or custom intents
   `me.radiomesh.ptt.action.PTT_PRESS` / `me.radiomesh.ptt.action.PTT_RELEASE`.
 
 ## Windows
