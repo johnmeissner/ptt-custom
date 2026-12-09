@@ -58,6 +58,7 @@ class Snapshot:
     history: list = field(default_factory=list)
     unread: int = 0
     private_name: str | None = None
+    server_status: str | None = None
     peers: list = field(default_factory=list)
     node_id: str = ""
     network_id: str = ""
@@ -520,9 +521,9 @@ class RadioClient(Listener):
         n = self.node
         if n is None:
             return CONNECTING if self._starting else OFFLINE
-        if n.is_connected() or n.server_state == "none":
-            return ONLINE  # no servers configured = LAN mesh: works as soon as someone is near
-        return RECONNECTING if n.server_state == "reconnecting" else CONNECTING
+        # The radio works whenever it's on: without a server it still reaches radios on the local
+        # network, fixed peers and relays. The server's state is shown separately.
+        return ONLINE
 
     def peers(self, tg: Talkgroup | None = None) -> list:
         n = self.node
@@ -537,7 +538,7 @@ class RadioClient(Listener):
         state = self.snapshot_state()
         n = self.node
         with self._lock:
-            s = Snapshot(state=state, error=self._error or ((n.server_error or "") if n else ""),
+            s = Snapshot(state=state, error=self._error,
                          talking_self=self._talking, last_talker=self._last_talker,
                          last_talker_time=self._last_talker_time, alert=self._alert, history=list(self._history),
                          unread=self._unread, private_name=self._private[1] if self._private else None)
@@ -548,8 +549,8 @@ class RadioClient(Listener):
                 s.network_id = n.cfg.mesh.network_id.hex()
                 srv, links = n.server_name(), n.link_count()
                 s.via = (f"{srv} + {links} direct" if srv and links else srv or
-                         (f"{links} direct link{'s' if links != 1 else ''}" if links else
-                          "local network" if not n.cfg.servers else ""))
+                         (f"{links} direct link{'s' if links != 1 else ''}" if links else "local mesh only"))
+                s.server_status = n.server_status()
                 for i, t in enumerate(self._talkgroups):
                     members = [p for p in peers if p.in_talkgroup(t.tag)]
                     tg = Talkgroup(i, t.name, t.tag_hex, 0, len(members), sum(1 for p in members if p.online))

@@ -276,6 +276,8 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
                 n.start();
                 mBluetooth.onConnected();
                 registerNetworkCallback();
+                PowerManager pm = getSystemService(PowerManager.class);
+                applyInteractive(pm == null || pm.isInteractive());
                 Log.i(TAG, "Radio on as " + n.identity().shortId() + " on network " + cfg.mesh.networkIdHex().substring(0, 8));
                 notifyChanged();
             });
@@ -295,6 +297,7 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
         mPlaying.clear();
         mPrivatePeer = null;
         unregisterNetworkCallback();
+        applyInteractive(false);
         mBluetooth.onDisconnected();
         releaseAudioLocks();
     }
@@ -406,17 +409,43 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
         };
         ContextCompat.registerReceiver(this, mRestrictionsReceiver,
                 new IntentFilter(Intent.ACTION_APPLICATION_RESTRICTIONS_CHANGED), ContextCompat.RECEIVER_EXPORTED);
+        if (wm != null) {
+            mMulticastLock = wm.createMulticastLock("MeshPTT:discovery");
+            mMulticastLock.setReferenceCounted(false);
+        }
         IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        screen.addAction(Intent.ACTION_SCREEN_OFF);
         ContextCompat.registerReceiver(this, mScreenReceiver, screen, ContextCompat.RECEIVER_EXPORTED);
     }
 
     private final BroadcastReceiver mScreenReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            MeshNode n = mNode;
-            if (n != null) n.onWake(); // catch up on LAN discovery etc. that waited while asleep
+            applyInteractive(Intent.ACTION_SCREEN_ON.equals(intent.getAction()));
         }
     };
+
+    private WifiManager.MulticastLock mMulticastLock;
+
+    /**
+     * Screen on: some phones drop broadcast packets (LAN discovery) unless a multicast lock is
+     * held, and an isolated radio looks for LAN phones every 30 s. Screen off: neither, to save
+     * battery (LAN links stay up; discovery falls back to every 5 minutes).
+     */
+    private void applyInteractive(boolean on) {
+        MeshNode n = mNode;
+        if (mMulticastLock != null) {
+            try {
+                if (on && n != null && !mMulticastLock.isHeld()) mMulticastLock.acquire();
+                else if ((!on || n == null) && mMulticastLock.isHeld()) mMulticastLock.release();
+            } catch (RuntimeException ignored) {
+            }
+        }
+        if (n != null) {
+            n.setInteractive(on);
+            if (on) n.onWake();
+        }
+    }
 
     @Override
     public void onDestroy() {
@@ -527,17 +556,30 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
 
     // ------------------------------------------------------------------ state for the UI
 
+    /**
+     * The radio works whenever it's on: with no server reachable it still talks to phones on the
+     * local network, fixed peers and relays. The server's state is shown separately
+     * ({@link #getServerStatus()}).
+     */
     public RadioState getRadioState() {
         MeshNode n = mNode;
         if (n == null) return mStarting ? RadioState.CONNECTING : RadioState.OFFLINE;
-        if (n.isConnected()) return RadioState.ONLINE;
+        return RadioState.ONLINE;
+    }
+
+    /** Null when fine (or no servers configured), else e.g. "Server unreachable: … (retrying)". */
+    public String getServerStatus() {
+        MeshNode n = mNode;
+        if (n == null || n.config().servers.isEmpty()) return null;
         switch (n.serverState()) {
-            case NONE:
-                return RadioState.ONLINE; // LAN-only mesh: works as soon as someone is nearby
-            case RECONNECTING:
-                return RadioState.RECONNECTING;
+            case ONLINE:
+                return null;
+            case CONNECTING:
+                return getString(R.string.serverConnecting);
             default:
-                return RadioState.CONNECTING;
+                String err = n.serverError();
+                return TextUtils.isEmpty(err) ? getString(R.string.serverUnreachable)
+                        : getString(R.string.serverUnreachableWhy, err);
         }
     }
 
@@ -550,7 +592,7 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
         if (server != null && links > 0) return getString(R.string.viaServerAndLinks, server, links);
         if (server != null) return server;
         if (links > 0) return getResources().getQuantityString(R.plurals.viaLinks, links, links);
-        return n.config().servers.isEmpty() ? getString(R.string.meshLanOnly) : null;
+        return getString(R.string.meshLanOnly);
     }
 
     public String getLastError() {
@@ -1217,6 +1259,8 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
                 else text = tg != null ? getString(R.string.notifOnTalkgroup, tg.name) : getString(R.string.stateOnline);
                 String via = getConnectionLabel();
                 if (via != null) title = title + " · " + via;
+                String srv = getServerStatus();
+                if (srv != null && !mSelfTalking && getCurrentTalker() == null) text = text + " · " + srv;
                 break;
             }
             case RECONNECTING:

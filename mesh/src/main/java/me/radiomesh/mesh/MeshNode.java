@@ -499,6 +499,81 @@ public final class MeshNode {
         }
     }
 
+    /**
+     * Step-by-step check of a coordination server for the "Test connection" button: DNS, TCP,
+     * HTTPS (/v1/ping) and the WebSocket handshake. Blocking; call off the main thread.
+     */
+    public static String diagnose(ServerConfig s) {
+        StringBuilder r = new StringBuilder();
+        URI ws = s.wsUri();
+        String host = ws.getHost();
+        boolean tls = "wss".equals(ws.getScheme());
+        int port = ws.getPort() > 0 ? ws.getPort() : (tls ? 443 : 80);
+        r.append(s.url).append("\n\n");
+        InetAddress[] addrs;
+        try {
+            addrs = InetAddress.getAllByName(host);
+            StringBuilder a = new StringBuilder();
+            for (InetAddress x : addrs) a.append(a.length() == 0 ? "" : ", ").append(x.getHostAddress());
+            r.append("✓ DNS: ").append(host).append(" → ").append(a).append('\n');
+        } catch (IOException e) {
+            return r.append("✗ DNS: can't resolve ").append(host).append(" (").append(e.getMessage()).append(')').toString();
+        }
+        try (java.net.Socket sock = new java.net.Socket()) {
+            sock.connect(new InetSocketAddress(addrs[0], port), 5000);
+            r.append("✓ TCP: port ").append(port).append(" open\n");
+        } catch (IOException e) {
+            return r.append("✗ TCP: can't connect to ").append(addrs[0].getHostAddress()).append(':').append(port)
+                    .append(" (").append(e.getMessage()).append(")\nIs the server running, and the port open in the firewall / forwarded?").toString();
+        }
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) s.pingUri().toURL().openConnection();
+            if (c instanceof HttpsURLConnection && !s.pinSha256.isEmpty()) {
+                ((HttpsURLConnection) c).setSSLSocketFactory(WsClient.socketFactory(s.pinSha256));
+                ((HttpsURLConnection) c).setHostnameVerifier((h, sess) -> true);
+            }
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            int code = c.getResponseCode();
+            if (code == 200) {
+                r.append(tls ? "✓ HTTPS: certificate trusted, /v1/ping OK\n" : "✓ HTTP: /v1/ping OK\n");
+            } else {
+                r.append("✗ HTTP ").append(code).append(" from /v1/ping: this doesn't look like a PTT coordination server")
+                        .append(" (wrong port, or a reverse proxy in front that doesn't forward to it?)\n");
+            }
+        } catch (javax.net.ssl.SSLException e) {
+            return r.append("✗ TLS: ").append(e.getMessage()).append("\nThe certificate isn't trusted or doesn't match ")
+                    .append(host).append(". Use a CA-signed certificate (Let's Encrypt), or enter its SHA-256 in the server's")
+                    .append(" \"certificate SHA-256\" field.").toString();
+        } catch (IOException e) {
+            return r.append("✗ HTTP: ").append(e.getMessage()).toString();
+        } finally {
+            if (c != null) c.disconnect();
+        }
+        try {
+            WsClient w = WsClient.connect(ws, s.pinSha256, 8000);
+            try {
+                byte[] m = w.read();
+                if (m.length > 0 && (m[0] & 0xFF) == ServerLink.S_CHALLENGE) {
+                    Bytes.Reader rd = new Bytes.Reader(m, 33, m.length - 33);
+                    int ping = rd.u16();
+                    String id = rd.str8();
+                    r.append("✓ WebSocket: connected to \"").append(id).append("\" (keepalive every ").append(ping).append(" s)\n");
+                } else {
+                    r.append("✗ WebSocket: unexpected reply\n");
+                }
+            } finally {
+                w.close();
+            }
+        } catch (IOException | MeshException e) {
+            return r.append("✗ WebSocket: ").append(e.getMessage())
+                    .append("\nIf a reverse proxy is in front, it must pass WebSocket upgrades on /v1/ws.").toString();
+        }
+        if (!s.token.isEmpty()) r.append("(An access token is set; it's checked when the radio connects.)\n");
+        return r.append("\nThe server is reachable.").toString();
+    }
+
     private void openServer() {
         if (!running) return;
         if (tryOrder.isEmpty()) return;
@@ -634,9 +709,42 @@ public final class MeshNode {
 
     // ------------------------------------------------------------------ UDP links
 
+    private volatile boolean interactive = true;
+    private boolean isolatedRetry;
+    static final long ISOLATED_BEACON_INTERVAL = 30 * 1000L;
+
+    /**
+     * Screen on (true) or off. While on and nobody is reachable (no server, no links), the node
+     * looks for LAN phones every 30 s instead of every 5 minutes.
+     */
+    public void setInteractive(boolean on) {
+        interactive = on;
+        if (on) post(this::discoverIfIsolated);
+    }
+
+    private boolean isolated() {
+        return !serverUp() && (udp == null || udp.links().isEmpty());
+    }
+
+    private void discoverIfIsolated() {
+        isolatedRetry = false;
+        if (running && interactive && isolated() && System.currentTimeMillis() - lastBeacon >= ISOLATED_BEACON_INTERVAL - 1000) {
+            discover();
+        } else if (running && interactive && isolated()) {
+            scheduleIsolatedRetry();
+        }
+    }
+
+    private void scheduleIsolatedRetry() {
+        if (isolatedRetry) return;
+        isolatedRetry = true;
+        schedule(this::discoverIfIsolated, ISOLATED_BEACON_INTERVAL);
+    }
+
     private void discover() {
         if (udp == null) return;
         lastBeacon = System.currentTimeMillis();
+        if (interactive && isolated()) scheduleIsolatedRetry();
         if (cfg.lanDiscovery) udp.beacon();
         helloStaticPeers();
         // The other side may not be listening yet (both just started, network still settling):

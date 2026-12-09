@@ -618,3 +618,69 @@ class UdpTransport:
         with self._plock:
             for k in [k for k, v in self.pending.items() if now - v[1] > 30]:
                 del self.pending[k]
+
+
+def diagnose(s: ServerConfig) -> str:
+    """Step-by-step check for the "Test" button: DNS, TCP, HTTPS /v1/ping, WebSocket handshake."""
+    import http.client
+
+    u = urlsplit(s.url)
+    tls = u.scheme != "http"
+    host, port = u.hostname, u.port or (443 if tls else 80)
+    out = [s.url, ""]
+    try:
+        addrs = sorted({i[4][0] for i in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)})
+        out.append(f"✓ DNS: {host} → {', '.join(addrs)}")
+    except OSError as e:
+        out.append(f"✗ DNS: can't resolve {host} ({e})")
+        return "\n".join(out)
+    try:
+        socket.create_connection((host, port), timeout=5).close()
+        out.append(f"✓ TCP: port {port} open")
+    except OSError as e:
+        out.append(f"✗ TCP: can't connect to {host}:{port} ({e})\nIs the server running, and the port open / forwarded?")
+        return "\n".join(out)
+    try:
+        if tls:
+            ctx = ssl.create_default_context()
+            if s.pin:
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+            c = http.client.HTTPSConnection(host, port, timeout=5, context=ctx)
+        else:
+            c = http.client.HTTPConnection(host, port, timeout=5)
+        c.request("GET", "/v1/ping")
+        r = c.getresponse()
+        r.read()
+        c.close()
+        if r.status == 200:
+            out.append("✓ HTTPS: certificate trusted, /v1/ping OK" if tls else "✓ HTTP: /v1/ping OK")
+        else:
+            out.append(f"✗ HTTP {r.status} from /v1/ping: not a PTT coordination server (wrong port, or a reverse proxy "
+                       "that doesn't forward to it?)")
+    except ssl.SSLError as e:
+        out.append(f"✗ TLS: {e}\nThe certificate isn't trusted or doesn't match {host}. Use a CA-signed certificate "
+                   "(Let's Encrypt), or enter its SHA-256 in the server's certificate field.")
+        return "\n".join(out)
+    except OSError as e:
+        out.append(f"✗ HTTP: {e}")
+        return "\n".join(out)
+    try:
+        w = WsClient.connect(s.ws_url(), s.pin, 8)
+        try:
+            m = w.read()
+            if m and m[0] == S_CHALLENGE:
+                r2 = C.Reader(m[33:])
+                ping_s = r2.u16()
+                out.append(f"✓ WebSocket: connected to \"{r2.str8()}\" (keepalive every {ping_s} s)")
+            else:
+                out.append("✗ WebSocket: unexpected reply")
+        finally:
+            w.close()
+    except Exception as e:
+        out.append(f"✗ WebSocket: {e}\nIf a reverse proxy is in front, it must pass WebSocket upgrades on /v1/ws.")
+        return "\n".join(out)
+    if s.token:
+        out.append("(An access token is set; it's checked when the radio connects.)")
+    out.append("\nThe server is reachable.")
+    return "\n".join(out)

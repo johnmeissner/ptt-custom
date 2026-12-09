@@ -81,7 +81,7 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
     private RecyclerView mList;
     private TextView mEmpty;
     private TalkgroupAdapter mAdapter;
-    private TextView mLcdTalkgroup, mLcdState, mLcdTalker, mLcdTalkerLabel, mLcdLast;
+    private TextView mLcdTalkgroup, mLcdState, mLcdTalker, mLcdTalkerLabel, mLcdLast, mLcdServer;
     private PttButtonView mPtt;
     private View mAlertBox, mAlertButton, mAlertBanner;
     private TextView mAlertTitle, mAlertText;
@@ -149,6 +149,8 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
         mLcdTalker = findViewById(R.id.lcdTalker);
         mLcdTalkerLabel = findViewById(R.id.lcdTalkerLabel);
         mLcdLast = findViewById(R.id.lcdLast);
+        mLcdServer = findViewById(R.id.lcdServer);
+        mLcdServer.setOnClickListener(v -> ServersDialog.show(this, this::afterSetupChange)); // tap: servers + Test
         mPtt = findViewById(R.id.ptt);
         mTabs = findViewById(R.id.tabs);
         mRadioPage = findViewById(R.id.radioPage);
@@ -459,8 +461,11 @@ public class MainActivity extends AppCompatActivity implements PttService.Listen
                 stateText = R.string.stateOffline;
                 stateBg = R.drawable.badge_offline;
         }
+        String serverStatus = s == null ? null : s.getServerStatus();
         mToolbar.setSubtitle(getString(stateText) + (via != null && state == PttService.RadioState.ONLINE ? " · " + via : "")
                 + " · " + Prefs.username(this));
+        mLcdServer.setVisibility(serverStatus != null ? View.VISIBLE : View.GONE);
+        if (serverStatus != null) mLcdServer.setText(serverStatus);
 
         boolean online = state == PttService.RadioState.ONLINE;
         boolean tx = online && s.isSelfTalking();

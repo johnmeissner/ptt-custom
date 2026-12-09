@@ -199,6 +199,14 @@ class MainWindow(QMainWindow):
         self.lcd_last = QLabel("Last: —")
         self.lcd_last.setStyleSheet(f"color:{S.TEXT2}; font-size:14px;")
         lv.addWidget(self.lcd_last)
+        self.lcd_server = QPushButton("")
+        self.lcd_server.setCursor(Qt.PointingHandCursor)
+        self.lcd_server.setToolTip("Click to open the coordination servers and test the connection")
+        self.lcd_server.setStyleSheet(f"QPushButton{{background:transparent;border:none;color:{S.ACCENT};"
+                                      f"font-size:12px;text-align:left;padding:2px 0;}}")
+        self.lcd_server.clicked.connect(self.ctl.show_servers)
+        self.lcd_server.hide()
+        lv.addWidget(self.lcd_server)
         wrap = QWidget()
         wl = QVBoxLayout(wrap)
         wl.setContentsMargins(12, 6, 12, 0)
@@ -640,6 +648,10 @@ class MainWindow(QMainWindow):
                                   f" ({ago_s})")
         else:
             self.lcd_last.setText("Last: —")
+
+        self.lcd_server.setVisible(bool(s.server_status))
+        if s.server_status:
+            self.lcd_server.setText(s.server_status if len(s.server_status) < 90 else s.server_status[:87] + "…")
 
         # PTT
         self.ptt.setEnabled(online)

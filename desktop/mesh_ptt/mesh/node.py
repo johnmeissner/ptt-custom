@@ -28,6 +28,7 @@ RELAY_HEARD_TTL = 15 * 60
 PEER_FORGET = 48 * 3600
 RX_TIMEOUT = 1.5
 PRIVATE_ACTIVE = 60
+ISOLATED_BEACON_INTERVAL = 30
 
 NONE, CONNECTING, ONLINE, RECONNECTING = "none", "connecting", "online", "reconnecting"
 VIA_OFFLINE, VIA_SERVER, VIA_LAN, VIA_DIRECT, VIA_STATIC, VIA_RELAY = (
@@ -336,6 +337,15 @@ class MeshNode:
         return "\n".join(lines)
 
     # ================================================================= servers
+    def server_status(self):
+        """None when fine (or no servers configured), else a short description."""
+        if not self.cfg.servers or self.server_state == ONLINE:
+            return None
+        if self.server_state == CONNECTING:
+            return "Connecting to the server…"
+        why = f": {self.server_error}" if self.server_error else ""
+        return f"Server unreachable{why} (retrying) · local mesh OK"
+
     def _all_servers(self) -> list:
         out = list(self.cfg.servers)
         if self.cfg.use_learned_servers:
@@ -464,10 +474,29 @@ class MeshNode:
         return self.listening if self.listening is not None else self._tags()
 
     # ================================================================= UDP
+    def _isolated(self) -> bool:
+        return not self._server_up() and (not self.udp or not self.udp.all_links())
+
+    def _discover_if_isolated(self):
+        self._isolated_retry = False
+        if self.running and self._isolated():
+            if time.time() - self.last_beacon >= ISOLATED_BEACON_INTERVAL - 1:
+                self._discover()
+            else:
+                self._schedule_isolated()
+
+    def _schedule_isolated(self):
+        if getattr(self, "_isolated_retry", False):
+            return
+        self._isolated_retry = True
+        self._schedule(ISOLATED_BEACON_INTERVAL, self._discover_if_isolated)
+
     def _discover(self):
         if not self.udp:
             return
         self.last_beacon = time.time()
+        if self._isolated():
+            self._schedule_isolated()  # nobody reachable: look for LAN radios every 30 s
         if self.cfg.lan_discovery:
             self.udp.beacon(DEFAULT_UDP_PORT)
         self._hello_static()

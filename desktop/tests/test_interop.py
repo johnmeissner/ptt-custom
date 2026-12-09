@@ -241,6 +241,21 @@ def test_java_and_python_over_udp():
     j.cmd("quit")
 
 
+def test_dead_server_still_p2p():
+    dead = f"http://127.0.0.1:{free_port()}"
+    pj, pw_port = free_port(socket.SOCK_DGRAM), free_port(socket.SOCK_DGRAM)
+    j = JavaPeer("Android", pj, dead, tgs=[("Local", LOCAL_KEY)])
+    w, pw = py_node("Windows", [("Local", LOCAL_KEY)], [dead], statics=[("127.0.0.1", pj)], port=pw_port)
+    wait_for(lambda: online(w, j.id), 8, "direct link while the server is down")
+    assert w.server_state != "online" and w.server_status() and "unreachable" in w.server_status()
+    j.cmd("talk Local still,works")
+    expect(pw.events, "AUDIO works")
+    talk(w, "Local", "both-ways")
+    expect(j.events, "AUDIO both-ways")
+    w.stop()
+    j.cmd("quit")
+
+
 def test_federated_windows_android():
     s1 = start_server("f1", "fs")
     s2 = start_server("f2", "fs", s1)

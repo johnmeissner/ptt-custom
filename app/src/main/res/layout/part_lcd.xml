@@ -79,4 +79,17 @@
         android:singleLine="true"
         android:textColor="@color/textSecondary"
         android:textSize="14sp" />
+
+    <!-- Coordination server problem (the local mesh keeps working) -->
+    <TextView
+        android:id="@+id/lcdServer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackground"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textColor="@color/accent"
+        android:textSize="13sp"
+        android:visibility="gone" />
 </LinearLayout>

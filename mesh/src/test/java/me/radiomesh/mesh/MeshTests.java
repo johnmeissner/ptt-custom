@@ -411,6 +411,24 @@ public final class MeshTests {
         b.stop();
     }
 
+    /** Every configured server is down: the radios must still talk over their direct link. */
+    static void testDeadServerStillP2P() throws Exception {
+        String dead = "http://127.0.0.1:" + freePort();
+        int pA = freePort(), pB = freePort();
+        Probe pa = new Probe("A"), pb = new Probe("B");
+        MeshNode b = node(pb, List.of(LOCAL), List.of(dead), List.of(), pB, null);
+        MeshNode a = node(pa, List.of(LOCAL), List.of(dead), List.of(new InetSocketAddress("127.0.0.1", pB)), pA, null);
+        waitFor(() -> knows(a, b) && knows(b, a), 8000, "direct link despite dead server");
+        check(a.serverState() != MeshNode.ServerState.ONLINE, "server really is down");
+        check(a.isConnected(), "connected through the link");
+        talk(a, LOCAL, "no-server");
+        pb.expect("audio:no-server", 3000);
+        check(b.sendMessage(MeshNode.Target.peer(a.identity().nodeId), Bytes.utf8("dm")) == 1, "dm");
+        check(pa.messages.poll(3, TimeUnit.SECONDS) != null, "dm without server");
+        a.stop();
+        b.stop();
+    }
+
     /** A has no internet (LAN only), B bridges LAN and server, C is server only. */
     static void testRelayBridge() throws Exception {
         String url = startServer("bridge", null, null);

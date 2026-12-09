@@ -249,7 +249,9 @@ class ServersDialog(QDialog):
         self.b_add = QPushButton("Add")
         self.b_edit = QPushButton("Edit")
         self.b_del = QPushButton("Delete")
-        for b, fn in ((self.b_add, self._add), (self.b_edit, self._edit), (self.b_del, self._delete)):
+        self.b_test = QPushButton("Test connection")
+        for b, fn in ((self.b_add, self._add), (self.b_edit, self._edit), (self.b_del, self._delete),
+                      (self.b_test, self._test)):
             b.clicked.connect(fn)
             h.addWidget(b)
         h.addStretch(1)
@@ -281,6 +283,27 @@ class ServersDialog(QDialog):
         editable = s is not None and not s.managed
         self.b_edit.setEnabled(editable)
         self.b_del.setEnabled(editable)
+        self.b_test.setEnabled(s is not None)
+
+    def _test(self, server=None):
+        """Step-by-step connection check (DNS, TCP, TLS, HTTP, WebSocket)."""
+        import threading
+        from PySide6.QtCore import QTimer
+        from ..mesh.transport import ServerConfig, diagnose
+
+        s = server or self._cur()
+        if s is None:
+            return
+        box = QMessageBox(QMessageBox.Information, f"Testing {s.display_name}",
+                          "Checking DNS, TCP, TLS, HTTP and WebSocket…", QMessageBox.Ok, self)
+        box.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        result = {}
+        threading.Thread(target=lambda: result.__setitem__(
+            "r", diagnose(ServerConfig(s.url, s.name, s.token, s.pin))), daemon=True).start()
+        timer = QTimer(box, interval=200)
+        timer.timeout.connect(lambda: ("r" in result) and (box.setText(result["r"]), timer.stop()))
+        timer.start()
+        box.exec()
 
     def _add(self):
         d = ServerEditDialog(self, None)
@@ -288,6 +311,7 @@ class ServersDialog(QDialog):
             self.cfg.save_user_server(d.result_server)
             self._fill()
             self.on_change()
+            self._test(d.result_server)
 
     def _edit(self):
         s = self._cur()

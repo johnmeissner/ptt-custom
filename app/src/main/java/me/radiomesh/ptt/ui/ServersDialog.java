@@ -59,23 +59,41 @@ final class ServersDialog {
                     return;
                 }
                 ServerEntry s = servers.get(which);
-                if (s.managed) return;
+                CharSequence[] items = s.managed ? new CharSequence[]{a.getString(R.string.serverTest)}
+                        : new CharSequence[]{a.getString(R.string.serverTest), a.getString(R.string.serverEdit),
+                        a.getString(R.string.serverDelete)};
                 new MaterialAlertDialogBuilder(a)
                         .setTitle(s.displayName())
-                        .setItems(new CharSequence[]{a.getString(R.string.serverEdit), a.getString(R.string.serverDelete)},
-                                (d2, w) -> {
-                                    if (w == 0) {
-                                        edit(a, s, onChanged);
-                                    } else {
-                                        ServerStore.delete(a, s.id);
-                                        onChanged.run();
-                                    }
-                                })
+                        .setItems(items, (d2, w) -> {
+                            if (w == 0) {
+                                test(a, s);
+                            } else if (w == 1) {
+                                edit(a, s, onChanged);
+                            } else {
+                                ServerStore.delete(a, s.id);
+                                onChanged.run();
+                            }
+                        })
                         .show();
             });
         }
         if (canAdd) b.setPositiveButton(R.string.serverAdd, (d, w) -> edit(a, null, onChanged));
         b.show();
+    }
+
+    /** Runs the step-by-step connection check (DNS, TCP, TLS, HTTP, WebSocket) and shows it. */
+    static void test(Activity a, ServerEntry s) {
+        AlertDialog d = new MaterialAlertDialogBuilder(a)
+                .setTitle(a.getString(R.string.serverTesting, s.displayName()))
+                .setMessage(R.string.serverTestingWait)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+        new Thread(() -> {
+            String result = me.radiomesh.mesh.MeshNode.diagnose(s.toConfig());
+            a.runOnUiThread(() -> {
+                if (d.isShowing()) d.setMessage(result);
+            });
+        }, "ServerTest").start();
     }
 
     static void edit(Activity a, ServerEntry existing, Runnable onChanged) {
@@ -115,6 +133,7 @@ final class ServersDialog {
             ServerStore.save(a, s);
             d.dismiss();
             onChanged.run();
+            test(a, s);
         }));
         d.show();
     }
