@@ -423,6 +423,14 @@ class RadioClient(Listener):
             if not p.text and p.level == A.TEXT:
                 return
             where = m.talkgroup.name if m.talkgroup else "Private"
+            if p.quiet_radio_status:
+                e = A.Entry.now(A.TEXT, p.text, p.sender, where)
+                self._add_history(e)
+        if p.quiet_radio_status:
+            self.events.put(("text", e))
+            self.events.put(("message", f"{p.sender}: {p.text}"))
+            return
+        with self._lock:
             level = A.NOTICE if (p.level == A.TEXT and m.talkgroup is None) else p.level
             e = A.Entry.now(p.level, p.text, p.sender, where)
             self._add_history(e)

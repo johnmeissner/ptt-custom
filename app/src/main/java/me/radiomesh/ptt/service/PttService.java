@@ -1070,6 +1070,13 @@ public class PttService extends Service implements SharedPreferences.OnSharedPre
         String where = msg.talkgroup != null ? msg.talkgroup.name : getString(R.string.privateLabel);
         long now = System.currentTimeMillis();
         String from = TextUtils.isEmpty(m.from) ? "?" : m.from;
+        if (m.isQuietRadioStatus()) {
+            // A radio gateway saying a transmission is queued, or went out late: a line in the history and a toast
+            addHistory(new AlertEntry(AlertMessage.Level.TEXT, m.text, from, where, now, false));
+            Toast.makeText(this, from + ": " + m.text, Toast.LENGTH_LONG).show();
+            notifyChanged();
+            return;
+        }
         addHistory(new AlertEntry(m.level, m.text, from, where, now, false));
         mUnread++;
         AlertMessage.Level level = m.level;

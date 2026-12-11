@@ -17,6 +17,7 @@ from html.parser import HTMLParser
 from urllib.parse import quote, unquote
 
 ALARM, NOTICE, TEXT = "alarm", "notice", "text"
+RADIO_TX = "radio_tx"
 ALARM_PREFIX = "\U0001F6A8 ALERT:"
 NOTICE_PREFIX = "\U0001F4E2 NOTICE:"
 _MARKER = re.compile(r"<!--\s*rmptt:(alarm|notice|text):v1;([^>]*?)\s*-->")
@@ -56,7 +57,7 @@ def decode(payload: bytes, sender: str) -> "Parsed":
         if not isinstance(o, dict):
             raise ValueError
         return Parsed(parse_level(o.get("level"), TEXT), str(o.get("text") or "").strip(), sender,
-                      str(o["id"]) if o.get("id") else None)
+                      str(o["id"]) if o.get("id") else None, o.get("kind") or None, o.get("status") or None)
     except ValueError:
         return Parsed(TEXT, raw.strip(), sender, None)
 
@@ -97,6 +98,13 @@ class Parsed:
     text: str
     sender: str
     msg_id: str | None
+    kind: str | None = None      # "radio_tx": a radio gateway's notice about a transmission
+    status: str | None = None    # for radio_tx: queued, sent, failed
+
+    @property
+    def quiet_radio_status(self) -> bool:
+        """A radio gateway saying a transmission is queued or went out late: a status line, no chime."""
+        return self.kind == RADIO_TX and self.status != "failed"
 
 
 def parse_message(raw: str, actor_name: str) -> Parsed:

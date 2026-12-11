@@ -15,6 +15,8 @@ import java.util.Locale;
  * A message's content inside the mesh's encrypted envelope:
  * <pre>{"v":1,"level":"alarm|notice|text","text":"...","id":"3fa9c2d1"}</pre>
  * The sender is authenticated by the envelope's signature, so it isn't repeated here.
+ * <p>A radio gateway adds {@code "kind":"radio_tx","status":"queued|sent|failed"} to tell the talker what became of
+ * a transmission on the radio: queued and sent are quiet status lines, failed a notice.
  */
 public final class AlertMessage {
     public enum Level {
@@ -53,12 +55,29 @@ public final class AlertMessage {
     /** Display name of the sender (filled in by the receiver from the mesh). */
     public final String from;
     public final String id;
+    /** "radio_tx" for a radio gateway's delivery notice, else null. */
+    public final String kind;
+    /** For radio_tx: queued, sent or failed. */
+    public final String status;
+
+    public static final String KIND_RADIO_TX = "radio_tx";
 
     public AlertMessage(Level level, String text, String from, String id) {
+        this(level, text, from, id, null, null);
+    }
+
+    public AlertMessage(Level level, String text, String from, String id, String kind, String status) {
         this.level = level;
         this.text = text;
         this.from = from;
         this.id = id;
+        this.kind = kind;
+        this.status = status;
+    }
+
+    /** A radio gateway's quiet status line (queued, sent after waiting): no chime, no notification. */
+    public boolean isQuietRadioStatus() {
+        return KIND_RADIO_TX.equals(kind) && !"failed".equals(status);
     }
 
     public static String newId() {
@@ -81,7 +100,7 @@ public final class AlertMessage {
         try {
             JSONObject o = new JSONObject(s);
             return new AlertMessage(Level.parse(o.optString("level"), Level.TEXT), o.optString("text", "").trim(),
-                    from, o.optString("id", null));
+                    from, o.optString("id", null), o.optString("kind", null), o.optString("status", null));
         } catch (JSONException e) {
             return new AlertMessage(Level.TEXT, s.trim(), from, null);
         }
